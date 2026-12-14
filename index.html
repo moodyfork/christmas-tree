@@ -81,18 +81,33 @@ h1,h2,h3,p{margin:0}
   position:relative; width:100%; height:100dvh; overflow:hidden; isolation:isolate;
   background:#0f1836;
 }
-.scene-host{position:absolute; inset:0}
+.scene-host{position:absolute; inset:34px 0 -34px 0}
 .scene-host svg{display:block; width:100%; height:100%}
 .snow{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:2}
 
 /* ---------- 장면 위 UI ---------- */
 .scene-ui{
   position:absolute; inset:0; z-index:3; display:flex; flex-direction:column; justify-content:space-between;
-  padding:calc(12px + var(--safe-t)) 13px calc(13px + var(--safe-b));
+  padding:calc(48px + var(--safe-t)) 13px calc(13px + var(--safe-b));
   pointer-events:none; color:#fff;
 }
 .scene-ui > *{pointer-events:auto}
-.topbar{display:flex; align-items:center; gap:8px}
+
+/* 상단 묶음: 모임 배지 줄 + 제목·말씀 (겹침 없이 위에서 아래로 흐릅니다) */
+.top{display:flex; flex-direction:column; gap:12px; min-width:0; pointer-events:none}
+.topbar{display:flex; align-items:center; gap:8px; pointer-events:auto}
+.head{
+  display:flex; flex-direction:column; gap:5px; min-width:0;
+  max-width:min(94%, 470px);
+  text-shadow:0 1px 0 rgba(8,12,26,.45), 0 0 10px rgba(8,12,26,.55), 0 0 2px rgba(8,12,26,.8);
+}
+.head-title{margin:0; font-size:clamp(16.5px,4.4vw,20px); line-height:1.3; font-weight:800; letter-spacing:-.02em; color:#fff; word-break:keep-all; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.head-count{margin:0; font-size:12px; line-height:1.45; font-weight:600; color:rgba(255,255,255,.92); letter-spacing:-.01em}
+.head-sub{margin:0; font-size:11.5px; line-height:1.55; font-weight:500; color:rgba(255,255,255,.76)}
+.head-sub[hidden]{display:none}
+.verse{margin:6px 0 0; padding:1px 0 1px 10px; border-left:2px solid rgba(243,206,138,.8)}
+.verse p{margin:0; font-size:11.5px; line-height:1.5; font-weight:500; letter-spacing:-.01em; color:#ffefd3; word-break:keep-all}
+.verse cite{display:block; margin-top:3px; font-size:10px; font-style:normal; letter-spacing:.05em; color:rgba(246,216,155,.95)}
 .chip{
   max-width:48%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   font-size:11.5px; letter-spacing:.02em; padding:6px 11px; border-radius:999px;
@@ -487,6 +502,7 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
       <div class="scene-host" id="sceneHost"></div>
       <canvas class="snow" id="snowCanvas" aria-hidden="true"></canvas>
       <div class="scene-ui">
+        <div class="top">
         <div class="topbar">
           <span class="chip" id="chip">우리의 모임</span>
           <div class="top-actions">
@@ -500,6 +516,17 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.6 1.6 0 0 0 .33 1.77l.06.06a1.9 1.9 0 1 1-2.7 2.7l-.06-.06a1.6 1.6 0 0 0-1.77-.33 1.6 1.6 0 0 0-1 1.47V21a1.9 1.9 0 1 1-3.8 0v-.11a1.6 1.6 0 0 0-1.05-1.47 1.6 1.6 0 0 0-1.77.33l-.06.06a1.9 1.9 0 1 1-2.7-2.7l.06-.06a1.6 1.6 0 0 0 .33-1.77 1.6 1.6 0 0 0-1.47-1H3a1.9 1.9 0 1 1 0-3.8h.11a1.6 1.6 0 0 0 1.47-1.05 1.6 1.6 0 0 0-.33-1.77l-.06-.06a1.9 1.9 0 1 1 2.7-2.7l.06.06a1.6 1.6 0 0 0 1.77.33H9a1.6 1.6 0 0 0 1-1.47V3a1.9 1.9 0 1 1 3.8 0v.11a1.6 1.6 0 0 0 1 1.47 1.6 1.6 0 0 0 1.77-.33l.06-.06a1.9 1.9 0 1 1 2.7 2.7l-.06.06a1.6 1.6 0 0 0-.33 1.77V9a1.6 1.6 0 0 0 1.47 1H21a1.9 1.9 0 1 1 0 3.8h-.11a1.6 1.6 0 0 0-1.47 1z"/></svg>
             </button>
           </div>
+        </div>
+
+        <div class="head" id="sceneHead">
+          <h1 class="head-title" id="headTitle">우리의 성탄 트리</h1>
+          <p class="head-count" id="headCount">아직 달린 마음이 없어요.</p>
+          <p class="head-sub" id="headSub" hidden></p>
+          <blockquote class="verse">
+            <p>지극히 높은 곳에서는 하나님께 영광이요,<br>땅에서는 하나님이 기뻐하신 사람들 중에 평화로다</p>
+            <cite>누가복음 2:14</cite>
+          </blockquote>
+        </div>
         </div>
         <button class="pager-arrow" id="nextPage" aria-label="다음 트리">›</button>
         <div class="bottom">
@@ -676,6 +703,12 @@ var DEFAULTS = {
   link: 'https://moodyfork.github.io/christmas-tree/'
 };
 var MAX_LEN = 80;
+
+/* 예수님 탄생 — 트리 위에 올리는 말씀 */
+var VERSE = {
+  text: '지극히 높은 곳에서는 하나님께 영광이요, 땅에서는 하나님이 기뻐하신 사람들 중에 평화로다',
+  ref: '누가복음 2:14'
+};
 
 /* ---------------- 세 가지 트리 디자인 ---------------- */
 var THEMES = {
@@ -1222,8 +1255,8 @@ function sceneSVG(opt){
   out.push(hillsSVG(p, t, style));
   out.push(santaSVG(p, t, style));
 
-  // 제목 · 부제 (사진 저장에도 들어가도록 SVG 안에 그립니다)
-  if(!opt.compact){
+  // 제목 · 부제 · 말씀 (화면에서는 HTML 로 그리고, 사진 저장에만 SVG 안에 그립니다)
+  if(!opt.compact && opt.head){
     var title = (opt.title || '').trim();
     var sub = (opt.sub || '').trim();
     var n = msgs.length;
@@ -1235,7 +1268,7 @@ function sceneSVG(opt){
     if(head1) lines = lines.concat(wrapText(head1, perLine));
     lines = lines.concat(wrapText(head2, perLine));
     if(lines.length > 3){ lines = lines.slice(0,3); lines[2] = lines[2].slice(0, lines[2].length-1) + '…'; }
-    var y = 100;
+    var y = opt.headY || 100;
     lines.forEach(function(line, i){
       out.push('<text x="26" y="'+(y + i*(fs+6))+'" font-size="'+fs+'" font-weight="700" letter-spacing="-0.5" fill="'+t.text+'" stroke="'+t.halo+'" stroke-width="'+(t.haloW||2.8)+'" paint-order="stroke" stroke-linejoin="round" font-family="Pretendard,-apple-system,Apple SD Gothic Neo,Malgun Gothic,sans-serif">'+esc(line)+'</text>');
     });
@@ -1247,6 +1280,14 @@ function sceneSVG(opt){
         out.push('<text x="26" y="'+(sy + i*16)+'" font-size="11.2" font-weight="500" letter-spacing="-0.2" fill="'+t.textSoft+'" stroke="'+t.halo+'" stroke-width="'+(t.haloW||2.8)+'" paint-order="stroke" stroke-linejoin="round" font-family="Pretendard,-apple-system,Apple SD Gothic Neo,Malgun Gothic,sans-serif">'+esc(line)+'</text>');
       });
     }
+    // 성경 구절 (트리 별 위, 사진에도 들어가도록 SVG 로 그립니다)
+    var vy = (sub ? sy + (slines.length*16) + 12 : sy + 6);
+    var vlines = wrapText(VERSE.text, 24);
+    out.push('<rect x="23" y="'+(vy-10)+'" width="2.2" height="'+(vlines.length*14 + 14)+'" rx="1.1" fill="rgba(243,206,138,.82)"/>');
+    vlines.forEach(function(line, i){
+      out.push('<text x="32" y="'+(vy + 2 + i*14)+'" font-size="11" font-weight="500" letter-spacing="-0.2" fill="#ffefd3" stroke="'+t.halo+'" stroke-width="'+(t.haloW||2.8)+'" paint-order="stroke" stroke-linejoin="round" font-family="Pretendard,-apple-system,Apple SD Gothic Neo,Malgun Gothic,sans-serif">'+esc(line)+'</text>');
+    });
+    out.push('<text x="32" y="'+(vy + 5 + vlines.length*14)+'" font-size="9" letter-spacing="0.6" fill="rgba(246,216,155,.95)" stroke="'+t.halo+'" stroke-width="'+(t.haloW||2.8)+'" paint-order="stroke" stroke-linejoin="round" font-family="Pretendard,-apple-system,Apple SD Gothic Neo,Malgun Gothic,sans-serif">'+esc(VERSE.ref)+'</text>');
   }
 
   out.push('<g class="tree">');
@@ -1711,6 +1752,15 @@ function updateSceneUI(){
   var pages = Math.max(1, Math.ceil(n / PER_PAGE));
   $('#chip').textContent = s.group || DEFAULTS.group;
   $('#countNum').textContent = n;
+  // 제목 · 마음 수 · 부제를 화면 맨 위(배지 아래)에 차례로 그립니다
+  var hTitle = $('#headTitle'), hCount = $('#headCount'), hSub = $('#headSub');
+  if(hTitle) hTitle.textContent = (s.title || '').trim() || DEFAULTS.title;
+  if(hCount) hCount.textContent = n === 0 ? '아직 달린 마음이 없어요. 첫 마음을 남겨 보세요.' : '지금까지 ' + n + '개의 마음이 달렸어요';
+  if(hSub){
+    var sub = (s.sub || '').trim();
+    hSub.textContent = sub;
+    hSub.hidden = !sub;
+  }
   var pg = $('#pages'), next = $('#nextPage');
   if(pages > 1){
     pg.hidden = false;
@@ -2080,14 +2130,15 @@ function downloadBlob(blob, name){
   setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} a.remove(); }, 4000);
 }
 function savePhoto(){
+  var s = state.settings;
   var svg = $('#sceneHost svg');
   if(!svg){ toast('장면을 준비 중이에요'); return; }
   try{
-    var clone = svg.cloneNode(true);
-    clone.setAttribute('width', '800');
-    clone.setAttribute('height', '1720');
-    clone.removeAttribute('class');
-    var src = new XMLSerializer().serializeToString(clone);
+    // 화면의 제목·말씀은 HTML 이라, 사진에는 같은 내용을 SVG 로 한 번 더 그려 넣습니다
+    var src = sceneSVG({
+      design: s.design, messages: state.messages, page: state.page,
+      title: s.title, sub: s.sub, snow: s.snow !== '0', prefix: 'ph', head: true, headY: 86
+    });
     var blob = new Blob([src], { type:'image/svg+xml;charset=utf-8' });
     var url = URL.createObjectURL(blob);
     var img = new Image();
