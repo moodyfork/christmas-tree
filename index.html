@@ -323,7 +323,7 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
   border:1px solid var(--line-2); background:var(--paper-2); color:var(--ink); border-radius:11px; padding:0 58px 0 12px;
 }
 .pin-input:focus{border-color:var(--gold); background:var(--card); outline:none; box-shadow:0 0 0 3px rgba(221,159,47,.16)}
-.pin-input::placeholder{letter-spacing:.28em; text-indent:.28em; color:var(--ink-faint); font-weight:600; font-size:16px}
+.pin-input::placeholder{letter-spacing:0; text-indent:0; color:var(--ink-faint); font-weight:600; font-size:12px; font-family:var(--ui)}
 .pin-eye{position:absolute; right:7px; height:28px; padding:0 9px; border-radius:8px; font-size:10.5px; font-weight:800; color:var(--ink-soft); background:var(--card); border:1px solid var(--line)}
 .pin-hint{font-size:10px; line-height:1.55; color:var(--ink-faint); margin-top:6px}
 .pin-wrap.big .pin-input{height:54px; font-size:22px}
@@ -601,7 +601,7 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
     <div class="pin-field" id="pinField">
       <span class="pin-lab" id="pinLab">비밀번호 <span class="pin-badge">숫자 4자리</span></span>
       <div class="pin-wrap">
-        <input class="pin-input" id="pinInput" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="••••" aria-labelledby="pinLab" aria-label="비밀번호 숫자 4자리">
+        <input class="pin-input" id="pinInput" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="숫자 4자리" aria-labelledby="pinLab" aria-label="비밀번호 숫자 4자리">
         <button type="button" class="pin-eye" id="pinEye" aria-label="비밀번호 보기">보기</button>
       </div>
       <p class="pin-hint">나중에 이 마음을 고치거나 지울 때 쓰는 번호예요. 잊지 않게 정해 주세요.</p>
@@ -634,7 +634,7 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
     <div class="orn-big" id="readIcon"></div>
     <p class="m" id="readMsg"></p>
     <p class="n" id="readName"></p>
-    <div class="read-actions" id="readActions">
+    <div class="read-actions" id="readActions" hidden>
       <button class="btn sub" id="readEdit"><span class="ic">✎</span>수정</button>
       <button class="btn sub danger" id="readDel"><span class="ic">🗑</span>삭제</button>
     </div>
@@ -653,7 +653,7 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
   </div>
   <div class="sheet-body">
     <div class="pin-wrap big">
-      <input class="pin-input" id="pinCheck" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="••••" aria-label="비밀번호 숫자 4자리">
+      <input class="pin-input" id="pinCheck" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="숫자 4자리" aria-label="비밀번호 숫자 4자리">
       <button type="button" class="pin-eye" id="pinCheckEye" aria-label="비밀번호 보기">보기</button>
     </div>
     <p class="pin-err" id="pinErr" hidden>비밀번호가 맞지 않아요</p>
