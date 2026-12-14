@@ -713,7 +713,13 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
    - 배포 시 Supabase 를 붙이려면 아래 XT_CONFIG 를 채우거나
      설정 패널의 '서버 연결'에 값을 넣으면 됩니다. (DEPLOY.md 참고)
    ============================================================ */
-var XT_CONFIG = window.XT_CONFIG || { supabaseUrl:'', supabaseKey:'' };
+/* 공유 DB(Supabase) 기본값 — 링크를 여는 사람은 따로 설정할 필요가 없습니다.
+   다른 프로젝트로 바꾸려면 이 값을 고치거나, 앱 설정 > 서버 연결에서 바꾸면
+   그 기기에서는 설정값이 우선합니다. */
+var XT_CONFIG = window.XT_CONFIG || {
+  supabaseUrl: 'https://krgzfpwfdbphdqdslkjb.supabase.co',
+  supabaseKey: 'sb_publishable_QIW1b8SOkgVdBGFqtkKfgw_pTJT63WP'
+};
 
 (function(){
 
@@ -1678,103 +1684,145 @@ function writeIndex(list){
 /* ---------------- 저장소: 이 기기 또는 Supabase ---------------- */
 var Store = {
   cloud: false,
+  netFail: false,   // 서버에 닿지 않는 화면(네트워크가 막힌 미니앱 등)이면 true
   cfg: null,
   init: function(s){
     this.cloud = !!(s.sbUrl && s.sbKey);
+    this.netFail = false;
     this.cfg = this.cloud ? { url: s.sbUrl.replace(/\/$/, ''), key: s.sbKey } : null;
     state.mode = this.cloud ? 'cloud' : 'local';
   },
+  /* 실제로 서버를 쓸 수 있는 상태인가 */
+  live: function(){ return !!(this.cloud && this.cfg && !this.netFail); },
   headers: function(extra){
-    var h = { 'apikey': this.cfg.key, 'Authorization': 'Bearer ' + this.cfg.key, 'Content-Type': 'application/json' };
+    var h = { 'apikey': this.cfg.key, 'Content-Type': 'application/json' };
+    // sb_publishable_… / sb_secret_… (새 방식 키)는 JWT 가 아니므로 Authorization 에 넣지 않습니다.
+    // 예전 anon / service_role 키는 JWT 라서 Bearer 로 함께 보내야 합니다.
+    if(!/^sb_(publishable|secret)_/.test(this.cfg.key)) h['Authorization'] = 'Bearer ' + this.cfg.key;
     for(var k in (extra||{})) h[k] = extra[k];
     return h;
   },
+  /* 서버 호출 한 번. 네트워크 실패는 err.net, 서버가 답한 오류는 err.httpStatus 로 구분합니다. */
+  call: function(path, opts){
+    var opt = {}, k, timer = null;
+    for(k in (opts || {})) opt[k] = opts[k];
+    if(window.AbortController){
+      var ctrl = new AbortController();
+      opt.signal = ctrl.signal;
+      timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 8000);
+    }
+    return fetch(this.cfg.url + path, opt).then(function(r){
+      if(timer) clearTimeout(timer);
+      if(!r.ok){ var e = new Error('HTTP ' + r.status); e.httpStatus = r.status; throw e; }
+      return r;
+    }, function(err){
+      if(timer) clearTimeout(timer);
+      var e = new Error('서버에 연결할 수 없어요');
+      e.net = true;
+      throw e;
+    });
+  },
+  /* 서버에 닿지 않으면 이 기기 저장으로 넘어갑니다 (미니앱 화면 등). */
+  goLocal: function(){
+    if(this.netFail) return;
+    this.netFail = true;
+    state.mode = 'local';
+    var tag = $('#modeTag');
+    if(tag) tag.textContent = '이 기기';
+  },
+  /* 사용자에게 보여 줄 오류 문구로 다듬기 */
+  friendly: function(err, what){
+    if(err && err.net) return new Error('서버에 연결할 수 없어요. 잠시 뒤 다시 해 주세요');
+    if(err && err.httpStatus) return new Error(what + ' (' + err.httpStatus + ')');
+    return err;
+  },
   list: function(){
     var self = this;
-    if(!this.cloud) return Promise.resolve(readMessages());
-    var base = this.cfg.url + '/rest/v1/messages?select=';
-    function rowsOf(r){ if(!r.ok) throw new Error('목록을 불러오지 못했어요 (' + r.status + ')'); return r.json(); }
+    if(!this.live()) return Promise.resolve(readMessages());
+    function rowsOf(r){ return r.json(); }
     // has_pin 은 비밀번호가 있는 글인지만 알려 줍니다(해시 자체는 목록에 싣지 않습니다).
-    return fetch(base + 'id,ornament,message,name,created_at,has_pin&order=created_at.asc', { headers: this.headers() })
-      .then(function(r){ return rowsOf(r); })
-      .catch(function(){
+    return this.call('/rest/v1/messages?select=id,ornament,message,name,created_at,has_pin&order=created_at.asc', { headers: this.headers() })
+      .then(rowsOf)
+      .catch(function(err){
         // 예전 스키마(has_pin 열이 없는 서버)라도 열리도록 한 번 더 시도합니다.
-        return fetch(base + 'id,ornament,message,name,created_at&order=created_at.asc', { headers: self.headers() }).then(rowsOf);
+        if(err && err.httpStatus === 400){
+          return self.call('/rest/v1/messages?select=id,ornament,message,name,created_at&order=created_at.asc', { headers: self.headers() }).then(rowsOf);
+        }
+        throw err;
       })
       .then(function(rows){
         return rows.map(function(m){
           return { id: String(m.id), ornament: m.ornament || 'heart', message: m.message || '', name: m.name || '', created_at: m.created_at || today(), hasPin: m.has_pin === true };
         });
+      })
+      .catch(function(err){
+        if(err && err.net){ self.goLocal(); return readMessages(); }
+        throw err;
       });
   },
   add: function(m){
-    if(!this.cloud){
+    if(!this.live()){
       LS.set(K.msgPrefix + m.id, JSON.stringify(m));
       var list = readMessages();
       writeIndex(list);
       return Promise.resolve(m);
     }
-    return fetch(this.cfg.url + '/rest/v1/messages', {
+    return this.call('/rest/v1/messages', {
       method: 'POST',
       headers: this.headers({ 'Prefer': 'return=representation' }),
       body: JSON.stringify({ id: m.id, ornament: m.ornament, message: m.message, name: m.name, pin_hash: m.pinHash || null })
-    }).then(function(r){
-      if(!r.ok) throw new Error('서버에 저장하지 못했어요 (' + r.status + ')');
-      return m;
-    });
+    }).then(function(){ return m; }, function(err){ throw Store.friendly(err, '서버에 저장하지 못했어요'); });
   },
   /* 비밀번호가 맞는 글만 고칩니다. pinCands 는 넣은 비밀번호로 계산한 해시 후보들. */
   update: function(m, pinCands){
-    if(!this.cloud){
+    if(!this.live()){
       LS.set(K.msgPrefix + m.id, JSON.stringify(m));
       writeIndex(readMessages());
       return Promise.resolve(m);
     }
-    return fetch(this.cfg.url + '/rest/v1/rpc/update_message_with_pin', {
+    return this.call('/rest/v1/rpc/update_message_with_pin', {
       method: 'POST',
       headers: this.headers(),
       body: JSON.stringify({
         p_id: m.id, p_pin_hashes: pinCands || [], p_ornament: m.ornament, p_message: m.message, p_name: m.name
       })
     }).then(function(r){
-      if(!r.ok) throw new Error('서버에서 고치지 못했어요 (' + r.status + ')');
       return r.json();
-    }).then(function(ok){
+    }, function(err){ throw Store.friendly(err, '서버에서 고치지 못했어요'); }).then(function(ok){
       if(ok !== true) throw new Error('비밀번호가 맞지 않아요');
       return m;
     });
   },
   /* 비밀번호가 맞는 글만 지웁니다. */
   remove: function(id, pinCands){
-    if(!this.cloud){
+    if(!this.live()){
       LS.del(K.msgPrefix + id);
       writeIndex(readMessages());
       return Promise.resolve(true);
     }
-    return fetch(this.cfg.url + '/rest/v1/rpc/delete_message_with_pin', {
+    return this.call('/rest/v1/rpc/delete_message_with_pin', {
       method: 'POST',
       headers: this.headers(),
       body: JSON.stringify({ p_id: id, p_pin_hashes: pinCands || [] })
     }).then(function(r){
-      if(!r.ok) throw new Error('서버에서 지우지 못했어요 (' + r.status + ')');
       return r.json();
-    }).then(function(ok){
+    }, function(err){ throw Store.friendly(err, '서버에서 지우지 못했어요'); }).then(function(ok){
       if(ok !== true) throw new Error('비밀번호가 맞지 않아요');
       return true;
     });
   },
   setSetting: function(key, val){
-    if(!this.cloud) return Promise.resolve();
-    return fetch(this.cfg.url + '/rest/v1/tree_settings', {
+    if(!this.live()) return Promise.resolve();
+    return this.call('/rest/v1/tree_settings', {
       method: 'POST',
       headers: this.headers({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
       body: JSON.stringify({ key: key, value: val })
     }).catch(function(){});
   },
   loadSettings: function(){
-    if(!this.cloud) return Promise.resolve(null);
-    return fetch(this.cfg.url + '/rest/v1/tree_settings?select=key,value', { headers: this.headers() })
-      .then(function(r){ return r.ok ? r.json() : []; })
+    if(!this.live()) return Promise.resolve(null);
+    return this.call('/rest/v1/tree_settings?select=key,value', { headers: this.headers() })
+      .then(function(r){ return r.json(); })
       .then(function(rows){
         var map = {};
         rows.forEach(function(r){ map[r.key] = r.value; });
@@ -1864,7 +1912,7 @@ function updateSceneUI(){
   var input = $('#linkInput');
   input.value = link || '배포하면 여기에 주소가 생겨요';
   input.title = link || '';
-  $('#modeTag').textContent = Store.cloud ? '서버 연결' : '이 기기';
+  $('#modeTag').textContent = Store.live() ? '서버 연결' : '이 기기';
 }
 
 function publicUrl(){
