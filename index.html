@@ -1254,7 +1254,7 @@ function sceneSVG(opt){
   var slice = msgs.slice(page*PER_PAGE, page*PER_PAGE + PER_PAGE);
   var out = [];
 
-  out.push('<svg viewBox="0 0 400 860" preserveAspectRatio="' + (opt.fit === 'meet' ? 'xMidYMid meet' : 'xMidYMid slice') + '" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="scene-svg" role="img" aria-label="성탄 트리">');
+  out.push('<svg viewBox="'+(opt.vb || '0 0 400 860')+'" preserveAspectRatio="' + (opt.fit === 'meet' ? 'xMidYMid meet' : 'xMidYMid slice') + '" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="scene-svg" role="img" aria-label="성탄 트리">');
   out.push(defsSVG(p, t));
   out.push('<rect x="0" y="0" width="400" height="860" fill="url(#'+p+'sky)"/>');
   out.push(skyDecorSVG(p, t, style));
@@ -2140,7 +2140,8 @@ function savePhoto(){
     // 화면의 제목·말씀은 HTML 이라, 사진에는 같은 내용을 SVG 로 한 번 더 그려 넣습니다
     var src = sceneSVG({
       design: s.design, messages: state.messages, page: state.page,
-      title: s.title, sub: s.sub, snow: s.snow !== '0', prefix: 'ph', head: true, headY: 86
+      title: s.title, sub: s.sub, snow: s.snow !== '0', prefix: 'ph', head: true, headY: 86,
+      vb: '0 0 400 790'
     });
     var blob = new Blob([src], { type:'image/svg+xml;charset=utf-8' });
     var url = URL.createObjectURL(blob);
@@ -2148,9 +2149,9 @@ function savePhoto(){
     img.onload = function(){
       try{
         var c = document.createElement('canvas');
-        c.width = 800; c.height = 1720;
+        c.width = 800; c.height = 1580;
         var ctx = c.getContext('2d');
-        ctx.drawImage(img, 0, 0, 800, 1720);
+        ctx.drawImage(img, 0, 0, 800, 1580);
         URL.revokeObjectURL(url);
         c.toBlob(function(b){ downloadBlob(b, '우리-성탄-트리.png'); toast('사진을 저장했어요'); }, 'image/png');
       }catch(e){ toast('사진을 만들지 못했어요'); }
