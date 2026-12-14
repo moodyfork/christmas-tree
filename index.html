@@ -2726,7 +2726,7 @@ function refreshFromCloud(notify){
     state.messages = list;
     var pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
     state.page = clamp(state.page, 0, pages - 1);
-    drawStage(); updateSceneUI();
+    drawStage(); drawThumbs(); updateSceneUI();
     if(notify) toast('서버에 연결했어요 · 마음 ' + list.length + '개');
   }).catch(function(e){
     if(notify) toast('연결하지 못했어요. URL과 key를 확인해 주세요.');
