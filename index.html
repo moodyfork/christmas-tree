@@ -2299,6 +2299,10 @@ function removeMessage(m, cands){
     closeSheet('#sheetPin');
     closeSheet('#sheetRead');
     if(read.m && read.m.id === m.id) read.m = null;
+    var go = $('#pinGo'), inp = $('#pinCheck');
+    if(go){ go.disabled = false; go.textContent = '지우기'; }
+    if(inp){ inp.disabled = false; inp.value = ''; }
+    if($('#pinWarn')) $('#pinWarn').hidden = true;
     toast('마음을 지웠어요');
   });
 }
