@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>명덕 4가족 감사일기 · 성탄 트리</title>
-<meta name="description" content="성탄의 기쁨과 한 해의 감사를 담아 — 명덕 4가족 감사일기. 함께 장식을 달고 한마디 마음을 남기는 성탄 트리.">
+<title>명덕💒 4가족 트리🎄 (IH·JT·KH·SH) · 성탄 트리</title>
+<meta name="description" content="성탄의 기쁨과 한 해의 감사를 담아 — 명덕💒 4가족 트리🎄 (IH·JT·KH·SH). 함께 장식을 달고 한마디 마음을 남기는 성탄 트리.">
 <meta name="theme-color" content="#0f1836">
 <meta property="og:title" content="성탄의 기쁨과 한 해의 감사를 담아">
-<meta property="og:description" content="명덕 4가족 감사일기 · 장식을 눌러 마음을 읽고, 한마디 남겨 보세요.">
+<meta property="og:description" content="명덕💒 4가족 트리🎄 (IH·JT·KH·SH) · 장식을 눌러 마음을 읽고, 한마디 남겨 보세요.">
 <meta property="og:type" content="website">
 <!-- 배포용 사진 미리보기: og:image 를 넣으려면 og.png 를 같은 폴더에 두고 아래 주석을 풀어 주세요.
 <meta property="og:image" content="./og.png">
@@ -92,7 +92,7 @@ h1,h2,h3,p{margin:0}
   pointer-events:none; color:#fff;
 }
 .scene-ui > *{pointer-events:auto}
-/* 위쪽 글자가 하늘의 구름·산타 그림 위에서도 읽히도록 깔아 주는 어두운 그라데이션 */
+/* 위쪽 글자가 하늘의 구름 그림 위에서도 읽히도록 깔아 주는 어두운 그라데이션 */
 .scene-ui::before{
   content:''; position:absolute; left:0; right:0; top:0; height:min(52%, 360px); z-index:-1;
   background:linear-gradient(180deg, rgba(9,13,28,.46) 0%, rgba(9,13,28,.34) 42%, rgba(9,13,28,.12) 74%, rgba(9,13,28,0) 100%);
@@ -101,7 +101,7 @@ h1,h2,h3,p{margin:0}
 
 /* 상단 묶음: 모임 배지 줄 + 제목·말씀 (겹침 없이 위에서 아래로 흐릅니다) */
 .top{display:flex; flex-direction:column; gap:12px; min-width:0; pointer-events:none}
-.topbar{display:flex; align-items:center; gap:8px; pointer-events:auto}
+.topbar{display:flex; align-items:flex-start; gap:8px; pointer-events:auto}
 .head{
   display:flex; flex-direction:column; gap:5px; min-width:0;
   max-width:min(94%, 470px);
@@ -115,8 +115,11 @@ h1,h2,h3,p{margin:0}
 .verse p{margin:0; font-size:11.5px; line-height:1.5; font-weight:500; letter-spacing:-.01em; color:#ffefd3; word-break:keep-all}
 .verse cite{display:block; margin-top:3px; font-size:10px; font-style:normal; letter-spacing:.05em; color:rgba(246,216,155,.95)}
 .chip{
-  max-width:48%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
-  font-size:11.5px; letter-spacing:.02em; padding:6px 11px; border-radius:999px;
+  /* 모임명이 길어도 오른쪽 3개 버튼과 겹치지 않게: 두 줄까지 접어서 보여 주고, 그보다 길면 말줄임 */
+  flex:0 1 auto; min-width:0; max-width:calc(100% - 124px);
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;
+  overflow:hidden; overflow-wrap:anywhere; word-break:keep-all; white-space:normal;
+  font-size:11.5px; line-height:1.34; letter-spacing:.01em; padding:5px 10px; border-radius:13px;
   background:rgba(12,16,34,.38); border:1px solid rgba(255,255,255,.24);
   -webkit-backdrop-filter:blur(9px); backdrop-filter:blur(9px);
   box-shadow:0 4px 14px -8px rgba(0,0,0,.6);
@@ -444,7 +447,7 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
 
       <section class="card">
         <div class="card-head"><span class="ico">🌲</span><h2>트리 디자인</h2><span class="tag" id="designTag">수채화</span></div>
-        <p class="hint" style="margin:-4px 0 9px">하나를 고르면 트리·배경·별·장식·산타가 한 벌로 바뀌어요.</p>
+        <p class="hint" style="margin:-4px 0 9px">하나를 고르면 트리·배경·별·장식이 한 벌로 바뀌어요.</p>
         <div class="design-grid" id="designGrid"></div>
       </section>
 
@@ -701,7 +704,7 @@ var K = {
   msgPrefix:'xt.msg.'
 };
 var DEFAULTS = {
-  group: '명덕 4가족 감사일기',
+  group: '명덕💒 4가족 트리🎄 (IH·JT·KH·SH)',
   title: '성탄의 기쁨과 한 해의 감사를 담아',
   sub: '',
   design: 'felt',
@@ -732,7 +735,6 @@ var THEMES = {
     ground:[[0,'#f9f3ea'],[0.3,'#e7eef8'],[1,'#c9d7ee']],
     snowHill:'#f2f6fd',
     gifts:[{box:'#b8563f',ribbon:'#f2d7a0'},{box:'#3f6f7c',ribbon:'#f0c98a'},{box:'#8f5a6b',ribbon:'#f6e2bf'}],
-    santa:{ body:'#f6cd8b', accent:'#c9564a', glow:'rgba(255,196,120,.42)' },
     text:'#fff8ec', textSoft:'rgba(255,246,232,.80)', halo:'rgba(10,16,34,.42)', haloW:2.8,
     chipInk:'#fff',
     orn:{ red:'#c4514a', cream:'#f8ecd8', gold:'#e6b45f', green:'#4f8467', blue:'#6b83b8', brown:'#a4694a', dark:'#2e2b4c', white:'#fbf6ee', light:'#e8d8c2' },
@@ -753,7 +755,6 @@ var THEMES = {
     ground:[[0,'#fffdf6'],[1,'#f2e2c6']],
     snowHill:'#fffdf7',
     gifts:[{box:'#d8a97e',ribbon:'#c2553f'},{box:'#a9c3a0',ribbon:'#f6ead0'},{box:'#e2b6a6',ribbon:'#3f7a4f'}],
-    santa:{ body:'#c2553f', accent:'#fdf6e6', glow:'rgba(214,120,80,.20)' },
     text:'#3f2c15', textSoft:'rgba(63,44,21,.74)', halo:'rgba(255,251,240,.95)', haloW:3.4,
     chipInk:'#3a2a18',
     orn:{ red:'#c94f3d', cream:'#fff6e4', gold:'#e3a63c', green:'#3f7a4f', blue:'#6f93b5', brown:'#b1794f', dark:'#3a2c22', white:'#fffdf6', light:'#f3e2c6' },
@@ -774,7 +775,6 @@ var THEMES = {
     ground:[[0,'#fffaf2'],[1,'#f5e4d2']],
     snowHill:'#fffaf2',
     gifts:[{box:'#c98a86',ribbon:'#fdf3e6'},{box:'#9ab0c9',ribbon:'#fdf3e6'},{box:'#e0b98f',ribbon:'#b96a5f'}],
-    santa:{ body:'#cb5c56', accent:'#fdf3e6', glow:'rgba(226,150,140,.24)' },
     text:'#fff8f2', textSoft:'rgba(255,246,238,.86)', halo:'rgba(104,54,60,.42)', haloW:2.8,
     chipInk:'#4a2b2b',
     orn:{ red:'#cb5c56', cream:'#fdf3e6', gold:'#eabf6a', green:'#6d9a74', blue:'#8aa3cc', brown:'#b07a54', dark:'#5a4438', white:'#fffdf8', light:'#f6e2d2' },
@@ -918,7 +918,7 @@ function ornSVG(id, t, cls){
   return '<svg viewBox="0 0 40 40" class="'+(cls||'')+'" aria-hidden="true">' + draw(t) + '</svg>';
 }
 /* ============================================================
-   장면(트리·교회·산타·눈) 그리기 — 전부 인라인 SVG
+   장면(트리·교회·눈) 그리기 — 전부 인라인 SVG
    좌표계 400 x 860, 바닥 y=700
    ============================================================ */
 var W = 400, H = 860, GY = 700;
@@ -1087,28 +1087,8 @@ function churchSVG(p, t, style){
   return out.join('');
 }
 
-function santaSVG(p, t, style){
-  var s = t.santa, out = [];
-  out.push('<g transform="translate(278,148) scale(0.94)" opacity=".97">');
-  out.push('<ellipse cx="50" cy="27" rx="44" ry="10" fill="'+s.glow+'" filter="url(#'+p+'soft)" opacity=".85"/>');
-  // 순록
-  out.push('<ellipse cx="22" cy="25" rx="11" ry="6" fill="'+s.body+'"/>');
-  out.push('<path d="M30 22c3-4 6-8 9-10" stroke="'+s.body+'" stroke-width="4.4" stroke-linecap="round" fill="none"/>');
-  out.push('<ellipse cx="42" cy="10" rx="4.6" ry="3" fill="'+s.body+'" transform="rotate(-16 42 10)"/>');
-  out.push('<path d="M39 7c-1-4-2.5-5.5-4.5-6.5M39 7c1.4-3.6 3-4.8 4.6-5.6" stroke="'+s.body+'" stroke-width="1.5" fill="none" stroke-linecap="round"/>');
-  out.push('<path d="M14 30l-2 9M20 31l-1 9M28 31l1.5 8M33 29l2.5 8" stroke="'+s.body+'" stroke-width="2.3" stroke-linecap="round"/>');
-  out.push('<path d="M11 21c-3-1-4.5 0-5.5 2" stroke="'+s.body+'" stroke-width="2" fill="none" stroke-linecap="round"/>');
-  // 썰매
-  out.push('<path d="M44 22c1.5-5 5.5-8 11-8 3.5 0 6 1.6 7 4l1 4z" fill="'+s.accent+'"/>');
-  out.push('<path d="M42 27h22c3 0 5-1.6 6-4" stroke="'+s.body+'" stroke-width="2.2" fill="none" stroke-linecap="round"/>');
-  out.push('<rect x="52" y="15" width="6" height="6" rx="1" fill="'+s.accent+'" opacity=".9"/>');
-  // 산타
-  out.push('<circle cx="72" cy="11" r="3.2" fill="'+s.body+'"/>');
-  out.push('<path d="M69 9.5l1.8-5.5 4.6 1.8-2.8 3.7z" fill="'+s.accent+'"/>');
-  out.push('<path d="M74 14l-2 3" stroke="'+s.body+'" stroke-width="1.8" stroke-linecap="round"/>');
-  out.push('</g>');
-  return out.join('');
-}
+/* 오른쪽 위 산타·루돌프 썰매 그림(santaSVG)은 사용자 요청(2026-12-14)으로 삭제했습니다.
+   그 자리는 skyDecorSVG 의 은은한 별빛과 여백만 남습니다. */
 
 function giftBox(p, x, y, w, h, box, ribbon){
   var cx = x + w/2;
@@ -1259,7 +1239,6 @@ function sceneSVG(opt){
   out.push('<rect x="0" y="0" width="400" height="860" fill="url(#'+p+'sky)"/>');
   out.push(skyDecorSVG(p, t, style));
   out.push(hillsSVG(p, t, style));
-  out.push(santaSVG(p, t, style));
 
   // 제목 · 부제 · 말씀 (화면에서는 HTML 로 그리고, 사진 저장에만 SVG 안에 그립니다)
   if(!opt.compact && opt.head){
