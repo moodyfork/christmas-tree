@@ -16,9 +16,12 @@
 
 ## 저장 방식
 
-기본은 **이 기기(localStorage)** — 방문자 각자의 브라우저에만 저장되어, 지금은 명덕 4가족 트리 링크를 연 사람마다 자기 기기에만 글이 남습니다.
-모두가 같은 트리를 함께 보려면 `index.html`의 `XT_CONFIG`에 Supabase URL·anon key를 넣거나, 설정(⚙) › 꾸미기 › 공유 주소·서버 연결에 값을 넣어 주세요. (표 정의는 `supabase/schema.sql`)
-- 비밀번호는 해시로만 저장합니다(HTTPS는 SHA-256, 그 밖의 화면은 단순 해시). 서버를 붙이면 `supabase/schema.sql`의 `update_message_with_pin` / `delete_message_with_pin` 함수가 비밀번호가 맞을 때만 고치고 지웁니다.
+지금은 **Supabase 공유 DB** 에 붙어 있습니다. 링크를 여는 누구나 같은 트리를 보고, 남긴 글이 모두에게 보입니다.
+
+- 프로젝트: `https://krgzfpwfdbphdqdslkjb.supabase.co` (새 방식 Publishable Key 사용 — `apikey` 헤더로만 보냅니다)
+- 주소·키는 `index.html` 의 `XT_CONFIG` 에 기본값으로 들어 있어 방문자가 따로 설정할 필요가 없습니다. (표 정의는 `supabase/schema.sql`)
+- 서버에 닿지 않는 화면(피클 미니앱 등)에서는 자동으로 **이 기기(localStorage)** 저장으로 넘어갑니다.
+- 비밀번호는 해시로만 저장합니다(HTTPS는 SHA-256, 그 밖의 화면은 단순 해시). `supabase/schema.sql`의 `update_message_with_pin` / `delete_message_with_pin` 함수가 비밀번호가 맞을 때만 고치고 지웁니다.
 
 ## 배포
 
