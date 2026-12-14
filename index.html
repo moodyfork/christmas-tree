@@ -92,6 +92,12 @@ h1,h2,h3,p{margin:0}
   pointer-events:none; color:#fff;
 }
 .scene-ui > *{pointer-events:auto}
+/* 위쪽 글자가 하늘의 구름·산타 그림 위에서도 읽히도록 깔아 주는 어두운 그라데이션 */
+.scene-ui::before{
+  content:''; position:absolute; left:0; right:0; top:0; height:min(52%, 360px); z-index:-1;
+  background:linear-gradient(180deg, rgba(9,13,28,.46) 0%, rgba(9,13,28,.34) 42%, rgba(9,13,28,.12) 74%, rgba(9,13,28,0) 100%);
+  pointer-events:none;
+}
 
 /* 상단 묶음: 모임 배지 줄 + 제목·말씀 (겹침 없이 위에서 아래로 흐릅니다) */
 .top{display:flex; flex-direction:column; gap:12px; min-width:0; pointer-events:none}
