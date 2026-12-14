@@ -1729,6 +1729,8 @@ var Store = {
     state.mode = 'local';
     var tag = $('#modeTag');
     if(tag) tag.textContent = '이 기기';
+    // 이 기기 저장으로 돌아왔으니 예시 마음 안내도 상태에 맞게
+    if(typeof updateSampleBanner === 'function') updateSampleBanner();
   },
   /* 사용자에게 보여 줄 오류 문구로 다듬기 */
   friendly: function(err, what){
@@ -2642,7 +2644,7 @@ function removeSamples(feedback){
 }
 function updateSampleBanner(){
   var host = $('#sampleBanner');
-  var on = LS.get(K.sample) === '1' && state.messages.length > 0;
+  var on = LS.get(K.sample) === '1' && state.messages.length > 0 && !Store.live();
   if(on && !host){
     var designCard = $('#designGrid').closest('.card');
     host = document.createElement('section');
@@ -2726,7 +2728,7 @@ function refreshFromCloud(notify){
     state.messages = list;
     var pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
     state.page = clamp(state.page, 0, pages - 1);
-    drawStage(); drawThumbs(); updateSceneUI();
+    drawStage(); drawThumbs(); updateSceneUI(); updateSampleBanner();
     if(notify) toast('서버에 연결했어요 · 마음 ' + list.length + '개');
   }).catch(function(e){
     if(notify) toast('연결하지 못했어요. URL과 key를 확인해 주세요.');
