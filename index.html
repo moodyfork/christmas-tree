@@ -2761,6 +2761,8 @@ function bindUI(){
   $('#pinCheck').addEventListener('keydown', function(e){
     if(e.key === 'Enter'){ e.preventDefault(); pinGateGo(); }
   });
+  // 다시 입력하기 시작하면 지난 안내를 지웁니다
+  $('#pinCheck').addEventListener('input', function(){ $('#pinErr').hidden = true; });
 
   $('#shareKakao').addEventListener('click', shareInvite);
   $('#copyLink').addEventListener('click', function(){
