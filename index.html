@@ -1263,16 +1263,13 @@ function sceneSVG(opt){
 
   // 제목 · 부제 · 말씀 (화면에서는 HTML 로 그리고, 사진 저장에만 SVG 안에 그립니다)
   if(!opt.compact && opt.head){
-    var title = (opt.title || '').trim();
+    var title = (opt.title || '').trim() || DEFAULTS.title;
     var sub = (opt.sub || '').trim();
     var n = msgs.length;
-    var head1 = title ? title + '에' : '';
-    var head2 = n === 0 ? '아직 달린 마음이 없어요.' : n + '개의 마음이 달렸어요.';
-    var fs = (head1.length > 14 || head2.length > 15) ? 18 : 21;
+    var head2 = n === 0 ? '아직 달린 마음이 없어요.' : '지금까지 ' + n + '개의 마음이 달렸어요';
+    var fs = (title.length > 16 || head2.length > 18) ? 18 : 21;
     var perLine = fs === 21 ? 15 : 17;
-    var lines = [];
-    if(head1) lines = lines.concat(wrapText(head1, perLine));
-    lines = lines.concat(wrapText(head2, perLine));
+    var lines = wrapText(title, perLine).concat(wrapText(head2, perLine));
     if(lines.length > 3){ lines = lines.slice(0,3); lines[2] = lines[2].slice(0, lines[2].length-1) + '…'; }
     var y = opt.headY || 100;
     lines.forEach(function(line, i){
