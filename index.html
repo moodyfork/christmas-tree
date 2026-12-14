@@ -411,6 +411,8 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
 @keyframes sparkleIn{0%{opacity:0; transform:scale(.4) rotate(-8deg)} 55%{opacity:1; transform:scale(1.14) rotate(2deg)} 100%{opacity:1; transform:scale(1) rotate(0)}}
 @keyframes softPulse{0%,100%{opacity:.86} 50%{opacity:1}}
 @keyframes riseFade{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+@keyframes ledTwinkle{0%,100%{opacity:.44} 34%{opacity:1} 56%{opacity:.72} 78%{opacity:.58}}
+.scene-svg .led{animation-name:ledTwinkle; animation-duration:4.6s; animation-timing-function:ease-in-out; animation-iteration-count:infinite}
 .orn.fresh{animation:sparkleIn .62s cubic-bezier(.2,1.2,.3,1) both; transform-box:fill-box; transform-origin:center}
 .scene-host .orn{cursor:pointer; transition:opacity .3s ease}
 .scene-host .orn .body{transition:transform .18s cubic-bezier(.3,1.3,.4,1); transform-box:fill-box; transform-origin:center}
@@ -866,6 +868,7 @@ var THEMES = {
     ground:[[0,'#f9f3ea'],[0.3,'#e7eef8'],[1,'#c9d7ee']],
     snowHill:'#f2f6fd',
     gifts:[{box:'#b8563f',ribbon:'#f2d7a0'},{box:'#3f6f7c',ribbon:'#f0c98a'},{box:'#8f5a6b',ribbon:'#f6e2bf'}],
+    pot:{ body:'#b9774f', dark:'#8a4f33', rim:'#d59a6d', snow:'#f6efe4' },
     text:'#fff8ec', textSoft:'rgba(255,246,232,.80)', halo:'rgba(10,16,34,.42)', haloW:2.8,
     chipInk:'#fff',
     orn:{ red:'#c4514a', cream:'#f8ecd8', gold:'#e6b45f', green:'#4f8467', blue:'#6b83b8', brown:'#a4694a', dark:'#2e2b4c', white:'#fbf6ee', light:'#e8d8c2' },
@@ -886,6 +889,7 @@ var THEMES = {
     ground:[[0,'#fffdf6'],[1,'#f2e2c6']],
     snowHill:'#fffdf7',
     gifts:[{box:'#d8a97e',ribbon:'#c2553f'},{box:'#a9c3a0',ribbon:'#f6ead0'},{box:'#e2b6a6',ribbon:'#3f7a4f'}],
+    pot:{ body:'#d8a878', dark:'#b47c4d', rim:'#efd0ab', snow:'#fffdf6' },
     text:'#3f2c15', textSoft:'rgba(63,44,21,.74)', halo:'rgba(255,251,240,.95)', haloW:3.4,
     chipInk:'#3a2a18',
     orn:{ red:'#c94f3d', cream:'#fff6e4', gold:'#e3a63c', green:'#3f7a4f', blue:'#6f93b5', brown:'#b1794f', dark:'#3a2c22', white:'#fffdf6', light:'#f3e2c6' },
@@ -906,6 +910,7 @@ var THEMES = {
     ground:[[0,'#fffaf2'],[1,'#f5e4d2']],
     snowHill:'#fffaf2',
     gifts:[{box:'#c98a86',ribbon:'#fdf3e6'},{box:'#9ab0c9',ribbon:'#fdf3e6'},{box:'#e0b98f',ribbon:'#b96a5f'}],
+    pot:{ body:'#e8bfa8', dark:'#c99177', rim:'#f8ddcb', snow:'#fffaf2' },
     text:'#fff8f2', textSoft:'rgba(255,246,238,.86)', halo:'rgba(104,54,60,.42)', haloW:2.8,
     chipInk:'#4a2b2b',
     orn:{ red:'#cb5c56', cream:'#fdf3e6', gold:'#eabf6a', green:'#6d9a74', blue:'#8aa3cc', brown:'#b07a54', dark:'#5a4438', white:'#fffdf8', light:'#f6e2d2' },
@@ -1053,23 +1058,49 @@ function ornSVG(id, t, cls){
    좌표계 400 x 860, 바닥 y=700
    ============================================================ */
 var W = 400, H = 860, GY = 700;
-// 겹겹이 놓인 옷자락 모양: yt(위)·yb(아래)·hwT(위 폭)·hwB(아래 폭)
-var TIERS = [
-  {yt:285, yb:392, hwT:12,  hwB:88},
-  {yt:360, yb:472, hwT:54,  hwB:124},
-  {yt:436, yb:554, hwT:88,  hwB:156},
-  {yt:514, yb:638, hwT:120, hwB:176},
-  {yt:592, yb:712, hwT:150, hwB:190}
+/* 겹겹이 겹친 가지 6단.
+   HEMS = [그 단의 밑단 y, 밑단 반폭, 밑단 물결 수] — 아래로 갈수록 넓어집니다.
+   각 단은 위 단의 밑단에서 TUCK 만큼 안으로 들어온 폭에서 시작해 자기 밑단까지 퍼집니다.
+   그래서 밑단마다 가지 끝이 톡 튀어나온 겹층 실루엣이 생깁니다. */
+var HEMS = [
+  [356, 58, 3],
+  [412, 88, 4],
+  [466, 118, 5],
+  [520, 146, 6],
+  [578, 170, 7],
+  [660, 187, 8]
 ];
+var TUCK = 30, OVERLAP = 30;
+var TIERS = (function(){
+  var out = [], i, yb, W, ybPrev, yt, hwT, k;
+  for(i=0;i<HEMS.length;i++){
+    yb = HEMS[i][0]; W = HEMS[i][1];
+    if(i === 0){
+      yt = 268; hwT = 4;
+    } else {
+      ybPrev = HEMS[i-1][0];
+      yt = ybPrev - OVERLAP;
+      k = (ybPrev - yt) / (yb - yt);
+      hwT = Math.max(2, ((HEMS[i-1][1] - TUCK) - W*k) / (1 - k));
+    }
+    out.push({yt:yt, yb:yb, hwT:hwT, hwB:W, lobes:HEMS[i][2]});
+  }
+  return out;
+})();
+function layerHalf(t, y){
+  if(y < t.yt || y > t.yb) return 0;
+  return t.hwT + (t.hwB - t.hwT) * (y - t.yt) / (t.yb - t.yt);
+}
 function halfAt(y){
   var w = 0;
-  TIERS.forEach(function(t){
-    if(y >= t.yt && y <= t.yb) w = Math.max(w, t.hwT + (t.hwB - t.hwT) * (y - t.yt) / (t.yb - t.yt));
-  });
+  for(var i=0;i<TIERS.length;i++){
+    var v = layerHalf(TIERS[i], y);
+    if(v > w) w = v;
+  }
   return w;
 }
 var SLOTS = (function(){
-  var rows = [{y:386, n:3, k:0.72}, {y:468, n:4, k:0.74}, {y:550, n:4, k:0.70}, {y:630, n:4, k:0.62}];
+  var rows = [{y:392, n:3, k:0.66}, {y:446, n:4, k:0.70}, {y:500, n:4, k:0.70}, {y:558, n:4, k:0.62}];
   var out = [];
   rows.forEach(function(r){
     var w = halfAt(r.y) * r.k;
@@ -1114,12 +1145,51 @@ function gradDef(id, stops, vertical){
     + stops.map(function(s){ return '<stop offset="'+s[0]+'" stop-color="'+s[1]+'"/>'; }).join('')
     + '</linearGradient>';
 }
-function defsSVG(p, t){
+function defsSVG(p, t, style){
   var d = [];
   d.push(gradDef(p+'sky', t.sky, true));
   d.push('<linearGradient id="'+p+'tree" gradientUnits="userSpaceOnUse" x1="200" y1="212" x2="200" y2="716">'
     + t.treeGrad.map(function(st){ return '<stop offset="'+st[0]+'" stop-color="'+st[1]+'"/>'; }).join('')
     + '</linearGradient>');
+  // — 단마다 다른 세로 그라데이션(위는 그늘·아래 가지 끝은 밝게)
+  var tbase = style === 'paper' ? t.treeGrad[0][1] : t.treeGrad[1][1];
+  TIERS.forEach(function(tier, i){
+    d.push('<linearGradient id="'+p+'tier'+i+'" gradientUnits="userSpaceOnUse" x1="200" y1="'+tier.yt+'" x2="200" y2="'+tier.yb+'">'
+      + '<stop offset="0" stop-color="'+mixHex(tbase, '#05170f', 0.48)+'"/>'
+      + '<stop offset=".58" stop-color="'+tbase+'"/>'
+      + '<stop offset="1" stop-color="'+mixHex(tbase, '#ffffff', 0.26)+'"/>'
+      + '</linearGradient>');
+  });
+  // — 좌우를 둥글게 보이게 하는 옆면 음영
+  d.push('<linearGradient id="'+p+'side" gradientUnits="userSpaceOnUse" x1="24" y1="0" x2="376" y2="0">'
+    + '<stop offset="0" stop-color="rgba(5,26,16,.34)"/>'
+    + '<stop offset=".27" stop-color="rgba(5,26,16,0)"/>'
+    + '<stop offset=".52" stop-color="rgba(255,255,255,.10)"/>'
+    + '<stop offset=".78" stop-color="rgba(5,26,16,0)"/>'
+    + '<stop offset="1" stop-color="rgba(5,26,16,.34)"/>'
+    + '</linearGradient>');
+  // — 기둥 · 화분
+  var br = t.orn.brown;
+  d.push('<linearGradient id="'+p+'trunk" gradientUnits="userSpaceOnUse" x1="188" y1="0" x2="212" y2="0">'
+    + '<stop offset="0" stop-color="'+mixHex(br,'#2a1a11',0.55)+'"/>'
+    + '<stop offset=".38" stop-color="'+mixHex(br,'#ffffff',0.16)+'"/>'
+    + '<stop offset="1" stop-color="'+mixHex(br,'#2a1a11',0.62)+'"/></linearGradient>');
+  d.push('<linearGradient id="'+p+'pot" gradientUnits="userSpaceOnUse" x1="168" y1="0" x2="232" y2="0">'
+    + '<stop offset="0" stop-color="'+mixHex(t.pot.body,'#000000',0.28)+'"/>'
+    + '<stop offset=".34" stop-color="'+t.pot.body+'"/>'
+    + '<stop offset="1" stop-color="'+mixHex(t.pot.body,'#000000',0.34)+'"/></linearGradient>');
+  d.push('<linearGradient id="'+p+'potRim" gradientUnits="userSpaceOnUse" x1="159" y1="0" x2="241" y2="0">'
+    + '<stop offset="0" stop-color="rgba(255,255,255,.12)"/><stop offset=".46" stop-color="rgba(255,255,255,.36)"/>'
+    + '<stop offset="1" stop-color="rgba(255,255,255,.02)"/></linearGradient>');
+  // — LED 전구 빛무리(색마다 하나씩)
+  [['warm','255,208,140'],['gold','247,178,72'],['rose','246,146,124'],['mint','150,226,190']].forEach(function(c){
+    d.push('<radialGradient id="'+p+'lg-'+c[0]+'">'
+      + '<stop offset="0" stop-color="rgba('+c[1]+',.88)"/>'
+      + '<stop offset=".42" stop-color="rgba('+c[1]+',.40)"/>'
+      + '<stop offset="1" stop-color="rgba('+c[1]+',0)"/></radialGradient>');
+  });
+  d.push('<radialGradient id="'+p+'treeGlow"><stop offset="0" stop-color="rgba(255,238,186,.26)"/><stop offset=".55" stop-color="rgba(255,226,168,.10)"/><stop offset="1" stop-color="rgba(255,226,168,0)"/></radialGradient>');
+  d.push('<filter id="'+p+'sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.6"/></filter>');
   d.push(gradDef(p+'ground', t.ground, true));
   d.push('<radialGradient id="'+p+'starg"><stop offset="0" stop-color="'+t.star.glow+'"/><stop offset=".55" stop-color="'+t.star.glow+'" stop-opacity=".35"/><stop offset="1" stop-color="'+t.star.glow+'" stop-opacity="0"/></radialGradient>');
   d.push('<radialGradient id="'+p+'wing"><stop offset="0" stop-color="'+t.church.glow+'"/><stop offset="1" stop-color="'+t.church.glow+'" stop-opacity="0"/></radialGradient>');
@@ -1239,84 +1309,216 @@ function giftsSVG(p, t){
     + '</g>';
 }
 
-function bottomEdge(x0, x1, y, style){
-  var d = '', i, x, n, seg, depth;
-  if(style === 'paper'){
-    n = 8; seg = (x0 - x1)/n; depth = 7;
-    for(i=1;i<=n;i++){
-      x = x0 - seg*i;
-      d += ' L' + x.toFixed(1) + ' ' + ((i % 2) ? y + depth : y).toFixed(1);
-    }
-  } else {
-    n = (style === 'felt') ? 4 : 3;
-    seg = (x0 - x1)/n;
-    depth = (style === 'felt') ? 10 : 5;
-    for(i=1;i<=n;i++){
-      x = x0 - seg*i;
-      d += ' Q' + (x + seg/2).toFixed(1) + ' ' + (y + depth) + ' ' + x.toFixed(1) + ' ' + y;
-    }
-  }
-  return d;
+/* ---------- 색 도우미 ---------- */
+function hex2rgb(h){
+  h = String(h || '').trim().replace(/^#/, '');
+  if(h.length === 3) h = h.charAt(0)+h.charAt(0)+h.charAt(1)+h.charAt(1)+h.charAt(2)+h.charAt(2);
+  return [parseInt(h.slice(0,2),16)||0, parseInt(h.slice(2,4),16)||0, parseInt(h.slice(4,6),16)||0];
 }
-function tierPath(tier, style){
-  return 'M' + (200 - tier.hwT) + ' ' + tier.yt + ' L' + (200 + tier.hwT) + ' ' + tier.yt
-    + ' L' + (200 + tier.hwB) + ' ' + tier.yb
-    + bottomEdge(200 + tier.hwB, 200 - tier.hwB, tier.yb, style) + ' Z';
+function mixHex(a, b, t){
+  var A = hex2rgb(a), B = hex2rgb(b);
+  return 'rgb(' + Math.round(A[0]+(B[0]-A[0])*t) + ',' + Math.round(A[1]+(B[1]-A[1])*t) + ',' + Math.round(A[2]+(B[2]-A[2])*t) + ')';
 }
-function tierBottom(tier, style){
-  return 'M' + (200 + tier.hwB) + ' ' + tier.yb + bottomEdge(200 + tier.hwB, 200 - tier.hwB, tier.yb, style);
-}
-function stitchPath(tier){
-  var cx = 200, hw = tier.hwB - 16, yb = tier.yb - 13;
-  var d = 'M' + (cx - hw) + ' ' + yb, n = 4, seg = (2*hw)/n, i, x;
+function n1(v){ return Math.round(v*10)/10; }
+
+/* 밑단 물결: x0 → x1 로 내려가며 둥근 가지 끝을 만듭니다 */
+function scallops(x0, x1, y, n, depth){
+  var d = '', seg = (x1 - x0) / n, i, xa, dd;
   for(i=1;i<=n;i++){
-    x = cx - hw + seg*i;
-    d += ' Q' + (x - seg/2).toFixed(1) + ' ' + (yb + 8) + ' ' + x.toFixed(1) + ' ' + yb;
+    xa = x0 + seg*i;
+    dd = depth * ((i % 2) ? 1 : 0.56);
+    d += 'Q' + n1(xa - seg/2) + ' ' + n1(y + dd) + ' ' + n1(xa) + ' ' + n1(y);
   }
   return d;
+}
+function hemDepth(span, lobes, style){
+  var f = style === 'felt' ? 0.52 : (style === 'paper' ? 0.44 : 0.48);
+  return Math.max(6, Math.min(22, span / lobes * f));
+}
+/* 한 단의 옷자락: 위는 좁고 옆선은 밑으로 부드럽게 퍼지며, 밑단은 둥근 물결 */
+function layerPath(tier, style){
+  var cx = 200, h = tier.yb - tier.yt, wT = tier.hwT, wB = tier.hwB;
+  var depth = hemDepth(2*(wB - 8), tier.lobes, style);
+  var d = 'M' + n1(cx - wT) + ' ' + n1(tier.yt);
+  d += 'C' + n1(cx - wT - 14) + ' ' + n1(tier.yt + h*0.24) + ' ' + n1(cx - wB + 2) + ' ' + n1(tier.yt + h*0.58) + ' ' + n1(cx - wB) + ' ' + n1(tier.yb - 6);
+  d += 'Q' + n1(cx - wB + 1) + ' ' + n1(tier.yb) + ' ' + n1(cx - wB + 8) + ' ' + n1(tier.yb);
+  d += scallops(cx - wB + 8, cx + wB - 8, tier.yb, tier.lobes, depth);
+  d += 'Q' + n1(cx + wB - 1) + ' ' + n1(tier.yb) + ' ' + n1(cx + wB) + ' ' + n1(tier.yb - 6);
+  d += 'C' + n1(cx + wB - 2) + ' ' + n1(tier.yt + h*0.58) + ' ' + n1(cx + wT + 14) + ' ' + n1(tier.yt + h*0.24) + ' ' + n1(cx + wT) + ' ' + n1(tier.yt);
+  return d + 'Z';
+}
+/* 밑단을 따라 안쪽으로 들어온 선(재봉선·종이 오린 선) */
+function hemPath(tier, inset, style){
+  var cx = 200, wB = tier.hwB - inset, y = tier.yb - inset*0.55;
+  var x0 = cx - wB + 6, x1 = cx + wB - 6;
+  var depth = hemDepth(x1 - x0, tier.lobes, style) * 0.62;
+  return 'M' + n1(x0) + ' ' + n1(y) + scallops(x0, x1, y, tier.lobes, depth);
+}
+
+/* 가지 결: 밑단 물결골로 퍼지는 가는 선 */
+function branchRibs(tier, base, style){
+  var cx = 200, h = tier.yb - tier.yt, wB = tier.hwB - 18, n = tier.lobes;
+  var out = [], k, xEnd, xMid, yTop;
+  var stroke = mixHex(base, '#04120c', 0.62);
+  for(k=0;k<n;k++){
+    xEnd = cx - wB + (2*wB)*(k+0.5)/n;
+    xMid = cx + (xEnd - cx)*0.38;
+    yTop = tier.yt + h*0.34;
+    out.push('<path d="M'+n1(xMid)+' '+n1(yTop)+' Q'+n1(xMid+(xEnd-xMid)*0.55)+' '+n1(yTop+h*0.30)+' '+n1(xEnd)+' '+n1(tier.yb-10)
+      +'" fill="none" stroke="'+stroke+'" stroke-width="'+(style === 'paper' ? 1.5 : 1.8)+'" stroke-linecap="round" opacity="'+(style === 'paper' ? 0.13 : 0.15)+'"/>');
+  }
+  return out.join('');
 }
 
 function treeSVG(p, t, style){
-  var out = [];
-  TIERS.forEach(function(tier, i){
-    var d = tierPath(tier, style);
-    if(style === 'paper'){
-      out.push('<path d="'+d+'" fill="rgba(122,88,52,.20)" transform="translate(2.5,5)"/>');
-      out.push('<path d="'+d+'" fill="'+MODEL_TREE_FILL(p,i,t)+'" stroke="'+t.treeEdge+'" stroke-width="'+t.treeEdgeW+'" stroke-linejoin="round"/>');
-    } else if(style === 'felt'){
-      out.push('<path d="'+d+'" fill="rgba(90,50,40,.16)" filter="url(#'+p+'soft)" transform="translate(0,6)"/>');
+  var out = [], base = t.treeGrad[1][1], i, tier, d;
+  var shadow = style === 'wc' ? 'rgba(6,20,14,.40)' : 'rgba(9,30,20,.34)';
+  // 나무 기둥 — 가지 뒤에 깔려 위쪽이 가려집니다
+  out.push('<path d="M190 600 L210 600 L212 700 L188 700 Z" fill="url(#'+p+'trunk)"/>');
+  out.push('<path d="M195 606 L199 606 L199 698 L195 698 Z" fill="rgba(255,255,255,.13)"/>');
+  out.push('<path d="M205 630 q3 8 -1 16 M203 660 q3 6 0 12" fill="none" stroke="rgba(58,34,20,.22)" stroke-width="1.4" stroke-linecap="round"/>');
+  for(i=TIERS.length-1;i>=0;i--){
+    tier = TIERS[i];
+    d = layerPath(tier, style);
+    // 이 단이 아래 단 위에 지는 그림자
+    out.push('<path d="'+d+'" fill="'+shadow+'" filter="url(#'+p+'sh)" transform="translate(0,'+(style==='wc'?8:6)+')"/>');
+    out.push('<g class="tier">');
+    if(style === 'felt'){
       out.push('<g filter="url(#'+p+'felt)">');
-      out.push('<path d="'+d+'" fill="'+MODEL_TREE_FILL(p,i,t)+'"/>');
-      out.push('<path d="'+stitchPath(tier)+'" fill="none" stroke="'+t.stitch+'" stroke-width="1.7" stroke-dasharray="4 5" stroke-linecap="round" opacity=".85"/>');
+      out.push('<path d="'+d+'" fill="url(#'+p+'tier'+i+')"/>');
+      out.push('<path d="'+d+'" fill="url(#'+p+'side)" opacity=".42"/>');
+      out.push('<path d="'+hemPath(tier, 8, style)+'" fill="none" stroke="'+t.stitch+'" stroke-width="1.6" stroke-dasharray="4 5" stroke-linecap="round" opacity=".8"/>');
       out.push('</g>');
+    } else if(style === 'paper'){
+      out.push('<path d="'+d+'" fill="url(#'+p+'tier'+i+')" stroke="'+t.treeEdge+'" stroke-width="4.5" stroke-linejoin="round"/>');
+      out.push('<path d="'+d+'" fill="url(#'+p+'side)" opacity=".5"/>');
+      out.push('<path d="'+hemPath(tier, 9, style)+'" fill="none" stroke="'+mixHex(base, '#ffffff', 0.66)+'" stroke-width="2" stroke-linecap="round" opacity=".5"/>');
+      out.push(branchRibs(tier, base, style));
     } else {
-      out.push('<path d="'+d+'" fill="rgba(4,16,12,.42)" filter="url(#'+p+'soft)" transform="translate(0,7)"/>');
-      out.push('<path d="'+d+'" fill="'+t.treeGrad[2][1]+'" opacity=".45" filter="url(#'+p+'wc)" transform="translate(0,4)"/>');
-      out.push('<path d="'+d+'" fill="'+MODEL_TREE_FILL(p,i,t)+'" filter="url(#'+p+'wc)"/>');
-      out.push('<path d="'+tierBottom(tier, style)+'" fill="none" stroke="#0a2418" stroke-width="1.6" opacity=".26" filter="url(#'+p+'wc)" stroke-linecap="round"/>');
+      out.push('<g filter="url(#'+p+'wc)">');
+      out.push('<path d="'+d+'" fill="url(#'+p+'tier'+i+')"/>');
+      out.push('<path d="'+d+'" fill="url(#'+p+'side)" opacity=".4"/>');
+      out.push('<path d="'+hemPath(tier, 7, style)+'" fill="none" stroke="'+mixHex(base, '#04120c', 0.55)+'" stroke-width="1.5" stroke-linecap="round" opacity=".20"/>');
+      out.push('<path d="'+hemPath(tier, 12, style)+'" fill="none" stroke="'+mixHex(base, '#ffffff', 0.5)+'" stroke-width="1.4" stroke-linecap="round" opacity=".16"/>');
+      out.push(branchRibs(tier, base, style));
+      out.push('</g>');
     }
-    out.push('<ellipse cx="'+(200 - tier.hwB*0.46).toFixed(1)+'" cy="'+(tier.yb - 22)+'" rx="'+(tier.hwB*0.28).toFixed(1)+'" ry="9" fill="'+t.treeHl+'" opacity=".32"/>');
-  });
+    out.push('</g>');
+  }
+  // 별빛이 트리 위를 내리쬐는 따뜻한 기운
+  out.push('<ellipse cx="200" cy="266" rx="128" ry="146" fill="url(#'+p+'treeGlow)"/>');
   return out.join('');
 }
-function MODEL_TREE_FILL(p, i, t){ return 'url(#'+p+'tree)'; }
+
+/* ---------- 기둥 · 화분 받침 (눈 위에 놓입니다) ---------- */
+function potSVG(p, t, style){
+  var c = t.pot, out = [];
+  out.push('<g class="pot">');
+  out.push('<ellipse cx="200" cy="735" rx="46" ry="7" fill="rgba(30,14,24,.22)" filter="url(#'+p+'sh)"/>');
+  // 몸통(아래로 살짝 조이는 화분)
+  out.push('<path d="M168 694 L232 694 L225 731 Q200 738 175 731 Z" fill="url(#'+p+'pot)"/>');
+  out.push('<path d="M175 731 Q200 738 225 731 L224 726 Q200 733 176 726 Z" fill="rgba(52,22,14,.18)"/>');
+  out.push('<path d="M178 700 Q175 716 183 727" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="3" stroke-linecap="round"/>');
+  // 입구 테두리
+  out.push('<rect x="159" y="684" width="82" height="14" rx="6" fill="'+c.rim+'"'+(style==='paper'?' stroke="'+t.treeEdge+'" stroke-width="2.2"':'')+'/>');
+  out.push('<rect x="159" y="684" width="82" height="14" rx="6" fill="url(#'+p+'potRim)"/>');
+  out.push('<path d="M162 691 h76" stroke="rgba(90,44,26,.20)" stroke-width="1.2"/>');
+  out.push('</g>');
+  return out.join('');
+}
+
+/* ---------- 반짝이는 LED 꼬마전구 가랜드 ---------- */
+var LED_PALETTE = [
+  {id:'warm', body:'#ffdca4', core:'#fffaf0'},
+  {id:'gold', body:'#f7b94f', core:'#fff4d6'},
+  {id:'rose', body:'#f59a86', core:'#ffeee6'},
+  {id:'mint', body:'#a9e8c8', core:'#eafff5'}
+];
+function garlandPoints(){
+  var pts = [], N = 180, i, s, y, w, amp, ph, x;
+  for(i=0;i<N;i++){
+    s = i/(N-1);
+    y = 302 + (648-302)*Math.pow(s, 0.97);
+    w = halfAt(y);
+    amp = w * (0.70 + 0.20*s);
+    ph = Math.PI*2*3.4*s + 0.5;
+    x = 200 + amp*Math.sin(ph);
+    y += 3.2*Math.cos(ph);
+    pts.push([x, y]);
+  }
+  return pts;
+}
+function smoothPath(pts){
+  var d = 'M' + n1(pts[0][0]) + ' ' + n1(pts[0][1]), i, p0, p1, p2, p3;
+  for(i=0;i<pts.length-1;i++){
+    p0 = pts[i-1] || pts[i]; p1 = pts[i]; p2 = pts[i+1]; p3 = pts[i+2] || p2;
+    d += 'C' + n1(p1[0] + (p2[0]-p0[0])/6) + ' ' + n1(p1[1] + (p2[1]-p0[1])/6)
+      + ' ' + n1(p2[0] - (p3[0]-p1[0])/6) + ' ' + n1(p2[1] - (p3[1]-p1[1])/6)
+      + ' ' + n1(p2[0]) + ' ' + n1(p2[1]);
+  }
+  return d;
+}
+function ledGarlandSVG(p, t, style){
+  var pts = garlandPoints(), out = [], i, k = 0, c, x, y, r, dur, del, front;
+  var wire = style === 'paper' ? 'rgba(146,98,50,.46)' : 'rgba(255,238,204,.46)';
+  out.push('<g class="garland">');
+  out.push('<path d="'+smoothPath(pts)+'" fill="none" stroke="'+wire+'" stroke-width="1.4" stroke-linecap="round"/>');
+  // 전구는 줄 길이를 따라 고르게 (앞쪽·뒤쪽을 오가며 조금씩 크기를 바꿉니다)
+  var acc = 0, next = 0, step = 0, total = 0, seg = [];
+  for(i=1;i<pts.length;i++){
+    var dx = pts[i][0]-pts[i-1][0], dy = pts[i][1]-pts[i-1][1];
+    var l = Math.sqrt(dx*dx + dy*dy);
+    seg.push(l); total += l;
+  }
+  var want = 31, gap = total / want;
+  next = gap * 0.5;
+  for(i=1;i<pts.length;i++){
+    acc += seg[i-1];
+    if(acc < next) continue;
+    next += gap;
+    c = LED_PALETTE[k % LED_PALETTE.length];
+    front = Math.cos(Math.PI*2*3.4*((i-1)/(pts.length-1)) + 0.5) > -0.25;
+    x = pts[i][0]; y = pts[i][1] + (front ? 3.8 : 2.6);
+    if(nearOrnament(x, y)) continue;
+    k++;
+    r = (front ? 12 : 9) + h1(i*5+1)*2.6;
+    dur = (3.8 + h1(i*7+3)*2.8);
+    del = -(h1(i*11+5)*dur);
+    out.push('<g class="led" transform="translate('+n1(x)+','+n1(y)+')" style="animation-delay:'+del.toFixed(2)+'s;animation-duration:'+dur.toFixed(2)+'s">');
+    out.push('<circle r="'+n1(r)+'" fill="url(#'+p+'lg-'+c.id+')"/>');
+    out.push('<ellipse rx="'+n1(front?3.4:3)+'" ry="'+n1(front?4.2:3.7)+'" fill="'+c.body+'"/>');
+    out.push('<circle cy="-.7" r="1.4" fill="'+c.core+'"/>');
+    out.push('<path d="M-2 -4.7 h4" stroke="rgba(46,30,20,.45)" stroke-width="1.3" stroke-linecap="round"/>');
+    out.push('</g>');
+  }
+  out.push('</g>');
+  return out.join('');
+}
+/* 장식 그림·이름과 겁치면 전구를 비켜 놓아 글자가 읽히게 합니다 */
+function nearOrnament(x, y){
+  for(var i=0;i<SLOTS.length;i++){
+    var s = SLOTS[i];
+    if(Math.hypot(x - s.x, y - s.y) < 19) return true;
+  }
+  return false;
+}
 
 function starSVG(p, t, style){
-  var cx = 200, cy = 244, s = t.star;
+  var cx = 200, cy = 242, s = t.star;
   var out = [];
-  out.push('<circle cx="'+cx+'" cy="'+cy+'" r="46" fill="url(#'+p+'starg)"/>');
-  out.push('<circle cx="'+cx+'" cy="'+cy+'" r="19" fill="'+s.glow+'" opacity=".5" filter="url(#'+p+'soft)"/>');
+  out.push('<circle cx="'+cx+'" cy="'+cy+'" r="56" fill="url(#'+p+'starg)"/>');
+  out.push('<circle cx="'+cx+'" cy="'+cy+'" r="24" fill="'+s.glow+'" opacity=".45" filter="url(#'+p+'soft)"/>');
   if(style === 'paper'){
-    out.push('<polygon points="'+starPoints(cx+2.5, cy+4, 23, 9.5)+'" fill="rgba(122,88,52,.18)"/>');
+    out.push('<polygon points="'+starPoints(cx+2.5, cy+4, 25, 10.5)+'" fill="rgba(122,88,52,.18)"/>');
   }
-  out.push('<polygon points="'+starPoints(cx, cy, 23, 9.5)+'" fill="'+s.fill+'" stroke="'+(style==='paper'? '#fffaf0' : 'none')+'" stroke-width="3.5" stroke-linejoin="round"/>');
-  out.push('<polygon points="'+starPoints(cx, cy, 12, 5)+'" fill="'+s.inner+'" opacity=".9"/>');
+  out.push('<polygon points="'+starPoints(cx, cy, 25, 10.5)+'" fill="'+s.fill+'" stroke="'+(style==='paper'? '#fffaf0' : 'none')+'" stroke-width="3.5" stroke-linejoin="round"/>');
+  out.push('<polygon points="'+starPoints(cx, cy, 13, 5.4)+'" fill="'+s.inner+'" opacity=".9"/>');
   if(style === 'felt'){
-    out.push('<polygon points="'+starPoints(cx, cy, 20, 8.4)+'" fill="none" stroke="'+t.stitch+'" stroke-width="1.4" stroke-dasharray="3 3.4" opacity=".9"/>');
+    out.push('<polygon points="'+starPoints(cx, cy, 21.5, 9)+'" fill="none" stroke="'+t.stitch+'" stroke-width="1.4" stroke-dasharray="3 3.4" opacity=".9"/>');
   }
   out.push('<g stroke="'+s.inner+'" stroke-width="1.6" stroke-linecap="round" opacity=".9">'
-    + '<path d="M'+(cx+34)+' '+(cy-16)+'v10M'+(cx+29)+' '+(cy-11)+'h10"/>'
-    + '<path d="M'+(cx-32)+' '+(cy+10)+'v8M'+(cx-36)+' '+(cy+14)+'h8"/>'
+    + '<path d="M'+(cx+37)+' '+(cy-17)+'v10M'+(cx+32)+' '+(cy-12)+'h10"/>'
+    + '<path d="M'+(cx-34)+' '+(cy+11)+'v8M'+(cx-38)+' '+(cy+15)+'h8"/>'
     + '</g>');
   return out.join('');
 }
@@ -1338,7 +1540,7 @@ function ornamentsSVG(p, t, list, fresh){
     out.push('<g class="body" transform="translate('+s.x.toFixed(1)+','+s.y.toFixed(1)+') scale('+s.s.toFixed(2)+') rotate('+s.r.toFixed(1)+')">');
     out.push('<use href="#'+p+'o-'+esc(m.ornament||'heart')+'" xlink:href="#'+p+'o-'+esc(m.ornament||'heart')+'" x="-16" y="-16" width="32" height="32"/>');
     out.push('</g>');
-    out.push(ornLabel(m.name, s.x, s.y + 30));
+    out.push(ornLabel(m.name, s.x, s.y + 27));
     out.push('</g>');
   });
   return out.join('');
@@ -1366,7 +1568,7 @@ function sceneSVG(opt){
   var out = [];
 
   out.push('<svg viewBox="'+(opt.vb || '0 0 400 860')+'" preserveAspectRatio="' + (opt.fit === 'meet' ? 'xMidYMid meet' : 'xMidYMid slice') + '" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" class="scene-svg" role="img" aria-label="성탄 트리">');
-  out.push(defsSVG(p, t));
+  out.push(defsSVG(p, t, style));
   out.push('<rect x="0" y="0" width="400" height="860" fill="url(#'+p+'sky)"/>');
   out.push(skyDecorSVG(p, t, style));
   out.push(hillsSVG(p, t, style));
@@ -1406,12 +1608,14 @@ function sceneSVG(opt){
   out.push('<g class="tree">');
   out.push(starSVG(p, t, style));
   out.push(treeSVG(p, t, style));
+  out.push(ledGarlandSVG(p, t, style));
   out.push(ornamentsSVG(p, t, slice, opt.fresh));
   out.push('</g>');
 
   out.push(churchSVG(p, t, style));
   out.push('<path d="M-10 702 C 40 690, 78 712, 122 704 C 168 694, 196 708, 240 702 C 288 695, 330 712, 410 700 L410 870 L-10 870 Z" fill="url(#'+p+'ground)"/>');
   out.push('<path d="M-10 716 C 60 706, 110 724, 168 716 C 226 708, 274 724, 340 716 C 372 712, 396 716, 410 714 L410 870 L-10 870 Z" fill="'+t.snowHill+'" opacity=".75"/>');
+  out.push(potSVG(p, t, style));
   out.push(giftsSVG(p, t));
   if(opt.snow !== false) out.push(snowDotsSVG(t));
   out.push('</svg>');
