@@ -821,17 +821,17 @@ var SS = {
 
 /* ---------------- 저장 키 (항목마다 따로) ---------------- */
 var K = {
-  group:'pv.settings.group',
-  title:'pv.settings.title',
-  sub:'pv.settings.sub',
-  design:'pv.settings.design',
-  snow:'pv.settings.snow',
-  link:'pv.settings.link',
-  sbUrl:'pv.settings.sbUrl',
-  sbKey:'pv.settings.sbKey',
-  index:'pv.msg.index',
-  sample:'pv.sample.on',
-  msgPrefix:'pv.msg.'
+  group:'xt.settings.group',
+  title:'xt.settings.title',
+  sub:'xt.settings.sub',
+  design:'xt.settings.design',
+  snow:'xt.settings.snow',
+  link:'xt.settings.link',
+  sbUrl:'xt.settings.sbUrl',
+  sbKey:'xt.settings.sbKey',
+  index:'xt.msg.index',
+  sample:'xt.sample.on',
+  msgPrefix:'xt.msg.'
 };
 var DEFAULTS = {
   group: '명덕💒 4가족 트리🎄 (IH·JT·KH·SH)',
@@ -1171,11 +1171,11 @@ function defsSVG(p, t, style){
     + '<stop offset="0" stop-color="'+mixHex(br,'#2a1a11',0.55)+'"/>'
     + '<stop offset=".38" stop-color="'+mixHex(br,'#ffffff',0.16)+'"/>'
     + '<stop offset="1" stop-color="'+mixHex(br,'#2a1a11',0.62)+'"/></linearGradient>');
-  d.push('<linearGradient id="'+p+'pot" gradientUnits="userSpaceOnUse" x1="168" y1="0" x2="232" y2="0">'
+  d.push('<linearGradient id="'+p+'pot" gradientUnits="userSpaceOnUse" x1="169" y1="0" x2="231" y2="0">'
     + '<stop offset="0" stop-color="'+mixHex(t.pot.body,'#000000',0.28)+'"/>'
     + '<stop offset=".34" stop-color="'+t.pot.body+'"/>'
     + '<stop offset="1" stop-color="'+mixHex(t.pot.body,'#000000',0.34)+'"/></linearGradient>');
-  d.push('<linearGradient id="'+p+'potRim" gradientUnits="userSpaceOnUse" x1="159" y1="0" x2="241" y2="0">'
+  d.push('<linearGradient id="'+p+'potRim" gradientUnits="userSpaceOnUse" x1="161" y1="0" x2="239" y2="0">'
     + '<stop offset="0" stop-color="rgba(255,255,255,.12)"/><stop offset=".46" stop-color="rgba(255,255,255,.36)"/>'
     + '<stop offset="1" stop-color="rgba(255,255,255,.02)"/></linearGradient>');
   // — LED 전구 빛무리(색마다 하나씩)
@@ -1371,9 +1371,9 @@ function treeSVG(p, t, style){
   var out = [], base = t.treeGrad[1][1], i, tier, d;
   var shadow = style === 'wc' ? 'rgba(6,20,14,.40)' : 'rgba(9,30,20,.34)';
   // 나무 기둥 — 가지 뒤에 깔려 위쪽이 가려집니다
-  out.push('<path d="M190 600 L210 600 L212 700 L188 700 Z" fill="url(#'+p+'trunk)"/>');
-  out.push('<path d="M195 606 L199 606 L199 698 L195 698 Z" fill="rgba(255,255,255,.13)"/>');
-  out.push('<path d="M205 630 q3 8 -1 16 M203 660 q3 6 0 12" fill="none" stroke="rgba(58,34,20,.22)" stroke-width="1.4" stroke-linecap="round"/>');
+  out.push('<path d="M190 600 L210 600 L211 696 L189 696 Z" fill="url(#'+p+'trunk)"/>');
+  out.push('<path d="M195 606 L199 606 L199 692 L195 692 Z" fill="rgba(255,255,255,.13)"/>');
+  out.push('<path d="M205 626 q3 8 -1 16 M203 652 q3 6 0 12" fill="none" stroke="rgba(58,34,20,.22)" stroke-width="1.4" stroke-linecap="round"/>');
   for(i=TIERS.length-1;i>=0;i--){
     tier = TIERS[i];
     d = layerPath(tier, style);
@@ -1411,15 +1411,16 @@ function treeSVG(p, t, style){
 function potSVG(p, t, style){
   var c = t.pot, out = [];
   out.push('<g class="pot">');
-  out.push('<ellipse cx="200" cy="735" rx="46" ry="7" fill="rgba(30,14,24,.22)" filter="url(#'+p+'sh)"/>');
+  out.push('<ellipse cx="200" cy="729" rx="46" ry="7" fill="rgba(30,14,24,.22)" filter="url(#'+
+    p+'sh)"/>');
   // 몸통(아래로 살짝 조이는 화분)
-  out.push('<path d="M168 694 L232 694 L225 731 Q200 738 175 731 Z" fill="url(#'+p+'pot)"/>');
-  out.push('<path d="M175 731 Q200 738 225 731 L224 726 Q200 733 176 726 Z" fill="rgba(52,22,14,.18)"/>');
-  out.push('<path d="M178 700 Q175 716 183 727" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="3" stroke-linecap="round"/>');
+  out.push('<path d="M169 691 L231 691 L224 725 Q200 732 176 725 Z" fill="url(#'+p+'pot)"/>');
+  out.push('<path d="M176 725 Q200 732 224 725 L223 720 Q200 727 177 720 Z" fill="rgba(52,22,14,.18)"/>');
+  out.push('<path d="M178 696 Q175 710 182 723" fill="none" stroke="rgba(255,255,255,.32)" stroke-width="2.8" stroke-linecap="round"/>');
   // 입구 테두리
-  out.push('<rect x="159" y="684" width="82" height="14" rx="6" fill="'+c.rim+'"'+(style==='paper'?' stroke="'+t.treeEdge+'" stroke-width="2.2"':'')+'/>');
-  out.push('<rect x="159" y="684" width="82" height="14" rx="6" fill="url(#'+p+'potRim)"/>');
-  out.push('<path d="M162 691 h76" stroke="rgba(90,44,26,.20)" stroke-width="1.2"/>');
+  out.push('<rect x="161" y="678" width="78" height="14" rx="6" fill="'+c.rim+'"'+(style==='paper'?' stroke="'+t.treeEdge+'" stroke-width="2.2"':'')+'/>');
+  out.push('<rect x="161" y="678" width="78" height="14" rx="6" fill="url(#'+p+'potRim)"/>');
+  out.push('<path d="M164 685 h72" stroke="rgba(90,44,26,.20)" stroke-width="1.1"/>');
   out.push('</g>');
   return out.join('');
 }
