@@ -310,6 +310,28 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
 .counter.over{color:var(--red); font-weight:800}
 .name-field{margin-top:9px}
 
+/* ---------- 비밀번호(숫자 4자리) ---------- */
+.pin-field{margin-top:10px}
+.pin-field[hidden]{display:none}
+.pin-lab{display:flex; align-items:center; gap:6px; font-size:9.5px; font-weight:800; letter-spacing:.09em; color:var(--ink-faint); margin-bottom:5px}
+.pin-badge{font-size:9px; letter-spacing:0; font-weight:800; color:var(--red); background:rgba(165,50,44,.09); border:1px solid rgba(165,50,44,.22); border-radius:999px; padding:1px 7px}
+.pin-wrap{position:relative; display:flex; align-items:center}
+.pin-input{
+  width:100%; text-align:center; letter-spacing:.62em; text-indent:.62em;
+  font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:19px; font-weight:800; font-variant-numeric:tabular-nums; height:46px;
+  border:1px solid var(--line-2); background:var(--paper-2); color:var(--ink); border-radius:11px; padding:0 58px 0 12px;
+}
+.pin-input:focus{border-color:var(--gold); background:var(--card); outline:none; box-shadow:0 0 0 3px rgba(221,159,47,.16)}
+.pin-input::placeholder{letter-spacing:.28em; text-indent:.28em; color:var(--ink-faint); font-weight:600; font-size:16px}
+.pin-eye{position:absolute; right:7px; height:28px; padding:0 9px; border-radius:8px; font-size:10.5px; font-weight:800; color:var(--ink-soft); background:var(--card); border:1px solid var(--line)}
+.pin-hint{font-size:10px; line-height:1.55; color:var(--ink-faint); margin-top:6px}
+.pin-wrap.big .pin-input{height:54px; font-size:22px}
+.pin-err{margin-top:10px; font-size:11.5px; font-weight:800; color:var(--red); text-align:center; background:rgba(165,50,44,.08); border:1px solid rgba(165,50,44,.2); border-radius:10px; padding:7px 10px}
+.pin-warn{margin-top:9px; font-size:10.5px; line-height:1.55; color:var(--ink-soft); text-align:center}
+.pin-err[hidden],.pin-warn[hidden]{display:none}
+.read-actions[hidden],.read-note[hidden]{display:none}
+
 .list{display:flex; flex-direction:column; gap:8px; padding-bottom:6px}
 .msg-card{display:flex; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer; gap:10px; padding:10px 11px; border-radius:12px; background:var(--card); border:1px solid var(--line)}
 .msg-card .ic{flex:0 0 auto; width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background:var(--paper-2)}
@@ -326,6 +348,10 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
 .read-card .orn-big svg{width:54px; height:54px; display:block}
 .read-card .m{font-family:var(--serif); font-size:16px; line-height:1.7; text-align:center; word-break:keep-all; overflow-wrap:anywhere; color:var(--ink)}
 .read-card .n{text-align:center; font-size:11px; color:var(--ink-faint); margin-top:12px; letter-spacing:.02em}
+.read-actions{display:flex; gap:7px; margin-top:15px}
+.read-actions .btn{flex:1; height:38px; font-size:12px}
+.btn.danger{color:var(--red); border-color:rgba(165,50,44,.34); background:rgba(165,50,44,.06)}
+.read-note{font-size:10.5px; line-height:1.6; color:var(--ink-faint); text-align:center; margin-top:13px}
 
 .qr-box{background:#fff; border-radius:16px; padding:14px; display:grid; place-items:center; box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
 .qr-box svg{width:min(72vw,250px); height:auto; display:block}
@@ -559,7 +585,7 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
     <button class="sheet-back" id="decoBack" aria-label="뒤로">‹</button>
     <div>
       <h2 id="decoTitle">한마디를 남겨 주세요</h2>
-      <p class="sub">올 한 해 감사했던 일, 축복의 말 모두 좋아요.</p>
+      <p class="sub" id="decoSub">올 한 해 감사했던 일, 축복의 말 모두 좋아요.</p>
     </div>
     <button class="sheet-close" data-close>닫기</button>
   </div>
@@ -571,6 +597,14 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
     </div>
     <div class="name-field">
       <input class="text" id="nameInput" maxlength="12" placeholder="이름 (비우면 익명)" aria-label="이름" autocomplete="name">
+    </div>
+    <div class="pin-field" id="pinField">
+      <span class="pin-lab" id="pinLab">비밀번호 <span class="pin-badge">숫자 4자리</span></span>
+      <div class="pin-wrap">
+        <input class="pin-input" id="pinInput" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="••••" aria-labelledby="pinLab" aria-label="비밀번호 숫자 4자리">
+        <button type="button" class="pin-eye" id="pinEye" aria-label="비밀번호 보기">보기</button>
+      </div>
+      <p class="pin-hint">나중에 이 마음을 고치거나 지울 때 쓰는 번호예요. 잊지 않게 정해 주세요.</p>
     </div>
   </div>
   <div class="sheet-foot">
@@ -600,6 +634,33 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
     <div class="orn-big" id="readIcon"></div>
     <p class="m" id="readMsg"></p>
     <p class="n" id="readName"></p>
+    <div class="read-actions" id="readActions">
+      <button class="btn sub" id="readEdit"><span class="ic">✎</span>수정</button>
+      <button class="btn sub danger" id="readDel"><span class="ic">🗑</span>삭제</button>
+    </div>
+    <p class="read-note" id="readNote" hidden>비밀번호를 남기지 않은 글이라 고치거나 지울 수 없어요.<br>예시 마음은 꾸미기 › 전체 지우기로 정리할 수 있어요.</p>
+  </div>
+</div>
+
+<!-- 비밀번호 확인 (수정·삭제) -->
+<div class="sheet" id="sheetPin" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <div class="sheet-head">
+    <div>
+      <h2 id="pinTitle">비밀번호 확인</h2>
+      <p class="sub" id="pinSub">남길 때 정한 숫자 4자리를 넣어 주세요.</p>
+    </div>
+    <button class="sheet-close" data-close>닫기</button>
+  </div>
+  <div class="sheet-body">
+    <div class="pin-wrap big">
+      <input class="pin-input" id="pinCheck" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="off" placeholder="••••" aria-label="비밀번호 숫자 4자리">
+      <button type="button" class="pin-eye" id="pinCheckEye" aria-label="비밀번호 보기">보기</button>
+    </div>
+    <p class="pin-err" id="pinErr" hidden>비밀번호가 맞지 않아요</p>
+    <p class="pin-warn" id="pinWarn" hidden>지우면 되돌릴 수 없어요.</p>
+  </div>
+  <div class="sheet-foot">
+    <button class="btn primary" id="pinGo">확인</button>
   </div>
 </div>
 
@@ -1631,11 +1692,18 @@ var Store = {
   list: function(){
     var self = this;
     if(!this.cloud) return Promise.resolve(readMessages());
-    return fetch(this.cfg.url + '/rest/v1/messages?select=id,ornament,message,name,created_at&order=created_at.asc', { headers: this.headers() })
-      .then(function(r){ if(!r.ok) throw new Error('목록을 불러오지 못했어요 (' + r.status + ')'); return r.json(); })
+    var base = this.cfg.url + '/rest/v1/messages?select=';
+    function rowsOf(r){ if(!r.ok) throw new Error('목록을 불러오지 못했어요 (' + r.status + ')'); return r.json(); }
+    // has_pin 은 비밀번호가 있는 글인지만 알려 줍니다(해시 자체는 목록에 싣지 않습니다).
+    return fetch(base + 'id,ornament,message,name,created_at,has_pin&order=created_at.asc', { headers: this.headers() })
+      .then(function(r){ return rowsOf(r); })
+      .catch(function(){
+        // 예전 스키마(has_pin 열이 없는 서버)라도 열리도록 한 번 더 시도합니다.
+        return fetch(base + 'id,ornament,message,name,created_at&order=created_at.asc', { headers: self.headers() }).then(rowsOf);
+      })
       .then(function(rows){
         return rows.map(function(m){
-          return { id: String(m.id), ornament: m.ornament || 'heart', message: m.message || '', name: m.name || '', created_at: m.created_at || today() };
+          return { id: String(m.id), ornament: m.ornament || 'heart', message: m.message || '', name: m.name || '', created_at: m.created_at || today(), hasPin: m.has_pin === true };
         });
       });
   },
@@ -1649,10 +1717,50 @@ var Store = {
     return fetch(this.cfg.url + '/rest/v1/messages', {
       method: 'POST',
       headers: this.headers({ 'Prefer': 'return=representation' }),
-      body: JSON.stringify({ id: m.id, ornament: m.ornament, message: m.message, name: m.name })
+      body: JSON.stringify({ id: m.id, ornament: m.ornament, message: m.message, name: m.name, pin_hash: m.pinHash || null })
     }).then(function(r){
       if(!r.ok) throw new Error('서버에 저장하지 못했어요 (' + r.status + ')');
       return m;
+    });
+  },
+  /* 비밀번호가 맞는 글만 고칩니다. pinCands 는 넣은 비밀번호로 계산한 해시 후보들. */
+  update: function(m, pinCands){
+    if(!this.cloud){
+      LS.set(K.msgPrefix + m.id, JSON.stringify(m));
+      writeIndex(readMessages());
+      return Promise.resolve(m);
+    }
+    return fetch(this.cfg.url + '/rest/v1/rpc/update_message_with_pin', {
+      method: 'POST',
+      headers: this.headers(),
+      body: JSON.stringify({
+        p_id: m.id, p_pin_hashes: pinCands || [], p_ornament: m.ornament, p_message: m.message, p_name: m.name
+      })
+    }).then(function(r){
+      if(!r.ok) throw new Error('서버에서 고치지 못했어요 (' + r.status + ')');
+      return r.json();
+    }).then(function(ok){
+      if(ok !== true) throw new Error('비밀번호가 맞지 않아요');
+      return m;
+    });
+  },
+  /* 비밀번호가 맞는 글만 지웁니다. */
+  remove: function(id, pinCands){
+    if(!this.cloud){
+      LS.del(K.msgPrefix + id);
+      writeIndex(readMessages());
+      return Promise.resolve(true);
+    }
+    return fetch(this.cfg.url + '/rest/v1/rpc/delete_message_with_pin', {
+      method: 'POST',
+      headers: this.headers(),
+      body: JSON.stringify({ p_id: id, p_pin_hashes: pinCands || [] })
+    }).then(function(r){
+      if(!r.ok) throw new Error('서버에서 지우지 못했어요 (' + r.status + ')');
+      return r.json();
+    }).then(function(ok){
+      if(ok !== true) throw new Error('비밀번호가 맞지 않아요');
+      return true;
     });
   },
   setSetting: function(key, val){
@@ -1893,10 +2001,14 @@ function bindOrnaments(root){
   });
 }
 function openRead(m){
+  read.m = m;
   $('#readOrn').textContent = ORN_NAME[m.ornament] || '마음';
   $('#readIcon').innerHTML = ornSVG(m.ornament, THEMES[state.settings.design]);
   $('#readMsg').textContent = m.message;
   $('#readName').textContent = (m.name || '익명') + ' · ' + fmtDate(m.created_at);
+  var has = msgHasPin(m);
+  $('#readActions').hidden = !has;
+  $('#readNote').hidden = has;
   openSheet('#sheetRead');
 }
 function renderAll(){
@@ -1935,8 +2047,9 @@ function turnPage(dir){
   setTimeout(function(){ drawStage(); host.style.opacity = '1'; }, 130);
 }
 
-/* ---------------- 장식 달기 ---------------- */
-var deco = { ornament: 'manger' };
+/* ---------------- 장식 달기 · 고치기 ---------------- */
+var deco = { ornament: 'manger', mode: 'create', id: null, pinCands: null };
+var read = { m: null };
 function pickOrnament(){
   var used = {};
   state.messages.forEach(function(m){ used[m.ornament] = (used[m.ornament] || 0) + 1; });
@@ -1968,13 +2081,39 @@ function updateCounter(){
   c.classList.toggle('over', v.length > MAX_LEN);
 }
 function openDeco(){
+  deco.mode = 'create'; deco.id = null; deco.pinCands = null;
   deco.ornament = pickOrnament();
   renderOrnRow();
   $('#msgInput').value = '';
   $('#nameInput').value = SS.get('xt.name') || '';
+  $('#decoTitle').textContent = '한마디를 남겨 주세요';
+  $('#decoSub').textContent = '올 한 해 감사했던 일, 축복의 말 모두 좋아요.';
+  $('#submitMsg').textContent = '트리에 달기';
+  var pf = $('#pinField'), pi = $('#pinInput');
+  if(pf) pf.hidden = false;
+  if(pi){ pi.value = ''; pi.setAttribute('type', 'password'); }
+  $('#pinEye').textContent = '보기';
   updateCounter();
   openSheet('#sheetDeco');
   setTimeout(function(){ try{ $('#msgInput').focus(); }catch(e){} }, 360);
+}
+
+/* 비밀번호를 확인한 뒤 호출됩니다. cands 는 서버 글에서 고칠 때 서버로 넘길 해시 후보들. */
+function openEdit(m, cands){
+  deco.mode = 'edit'; deco.id = m.id; deco.pinCands = cands || null;
+  deco.ornament = m.ornament || 'manger';
+  renderOrnRow();
+  $('#msgInput').value = m.message || '';
+  $('#nameInput').value = (m.name && m.name !== '익명') ? m.name : '';
+  $('#decoTitle').textContent = '마음 고치기';
+  $('#decoSub').textContent = '고친 내용이 트리에 바로 반영돼요.';
+  $('#submitMsg').textContent = '수정 저장';
+  var pf = $('#pinField');
+  if(pf) pf.hidden = true;
+  updateCounter();
+  closeSheet('#sheetRead');  // 고치기 시트가 읽기 카드 위로 올라오도록
+  openSheet('#sheetDeco');
+  setTimeout(function(){ try{ $('#msgInput').focus(); }catch(e){} }, 340);
 }
 
 function chime(){
@@ -1995,41 +2134,247 @@ function chime(){
   }catch(e){}
 }
 
+/* ---------------- 비밀번호(숫자 4자리) 해시 ----------------
+   평문은 저장하지 않습니다. 계산은 모두 브라우저 안에서 마칩니다.
+   · 보안 연결(https)에서는 SHA-256
+   · 그렇지 않은 곳(미니앱 화면 등)에서는 같은 자리에서 계산되는 단순 해시
+   어느 기기에서 만든 글이든 확인할 수 있도록, 만들 때 두 해시를 함께 기억합니다.
+   (서버에는 대표 해시 하나(pin_hash)를 보내고, 확인할 때는 후보들을 보냅니다.) */
+var PIN_SALT = 'xtree-pin-v1:';
+function pinSimpleHash(str){
+  var a = 0x811c9dc5, b = 0x9e3779b9;
+  for(var i=0;i<str.length;i++){
+    var c = str.charCodeAt(i);
+    a = Math.imul(a ^ c, 16777619) >>> 0;
+    b = (Math.imul(b ^ (c + i * 33), 2246822519) >>> 0);
+  }
+  return ('00000000' + a.toString(16)).slice(-8) + ('00000000' + b.toString(16)).slice(-8);
+}
+function pinFallback(pin){ return 'f1-' + pinSimpleHash(PIN_SALT + pin); }
+function pinSha256(pin){
+  var c = window.crypto;
+  if(!(c && c.subtle && c.subtle.digest && window.TextEncoder)) return Promise.resolve('');
+  try{
+    var buf = new TextEncoder().encode(PIN_SALT + pin);
+    return c.subtle.digest('SHA-256', buf).then(function(d){
+      var v = new Uint8Array(d), s = '';
+      for(var i=0;i<v.length;i++) s += ('0' + v[i].toString(16)).slice(-2);
+      return 's256-' + s;
+    }).catch(function(){ return ''; });
+  }catch(e){ return Promise.resolve(''); }
+}
+function pinHashes(pin){
+  return pinSha256(pin).then(function(sha){
+    var fb = pinFallback(pin);
+    return { primary: sha || fb, alt: sha ? fb : '' };
+  });
+}
+function pinCandidates(pin){
+  return pinHashes(pin).then(function(h){ return h.alt ? [h.primary, h.alt] : [h.primary]; });
+}
+function pinMatches(m, cands){
+  if(!m) return false;
+  var stored = [m.pinHash, m.pinHashAlt];
+  for(var i=0;i<stored.length;i++){
+    if(stored[i] && cands.indexOf(stored[i]) >= 0) return true;
+  }
+  return false;
+}
+function msgHasPin(m){ return !!(m && (m.hasPin || m.pinHash || m.pinHashAlt)); }
+function pinValue(el){ return (el && el.value ? el.value : '').replace(/[^0-9]/g, '').slice(0, 4); }
+function bindPinInput(el){
+  if(!el) return;
+  el.addEventListener('input', function(){
+    var v = this.value.replace(/[^0-9]/g, '').slice(0, 4);
+    if(this.value !== v) this.value = v;
+  });
+}
+function togglePinEye(sel, btn){
+  var el = $(sel);
+  if(!el) return;
+  var show = el.getAttribute('type') === 'password';
+  el.setAttribute('type', show ? 'text' : 'password');
+  btn.textContent = show ? '숨기기' : '보기';
+  try{ el.focus(); }catch(e){}
+}
+
 function submitMessage(){
   var msgEl = $('#msgInput');
   var text = msgEl.value.replace(/\s+/g, ' ').trim();
   if(!text){ toast('한마디를 적어 주세요'); try{ msgEl.focus(); }catch(e){} return; }
   if(text.length > MAX_LEN) text = text.slice(0, MAX_LEN);
   var name = $('#nameInput').value.replace(/\s+/g, ' ').trim().slice(0, 12) || '익명';
-  SS.set('xt.name', name);
-  var m = { id: uid(), ornament: deco.ornament, message: text, name: name, created_at: today() };
   var btn = $('#submitMsg');
+  if(deco.mode === 'edit'){ saveEdit(text, name, btn); return; }
+  var pinEl = $('#pinInput');
+  var pin = pinValue(pinEl);
+  if(pin.length !== 4){
+    toast('비밀번호는 숫자 4자리로 정해 주세요');
+    try{ pinEl.focus(); }catch(e){}
+    return;
+  }
+  SS.set('xt.name', name);
   btn.disabled = true;
   var label = btn.textContent;
   btn.textContent = '다는 중…';
-  Store.add(m).then(function(){
-    if(Store.cloud){
-      return Store.list().then(function(list){ state.messages = list; });
-    }
-    state.messages = readMessages();
-  }).then(function(){
-    var idx = -1;
-    for(var i=0;i<state.messages.length;i++) if(state.messages[i].id === m.id) idx = i;
-    if(idx < 0){ state.messages.push(m); idx = state.messages.length - 1; }
-    state.fresh = m.id;
-    state.page = Math.floor(idx / PER_PAGE);
-    SS.set('xt.page', String(state.page));
-    closeSheet('#sheetDeco');
-    drawStage();
-    updateSceneUI();
-    chime();
-    toast('트리에 달았어요 🎄');
-    setTimeout(function(){ state.fresh = null; }, 1400);
+  pinHashes(pin).then(function(h){
+    var m = { id: uid(), ornament: deco.ornament, message: text, name: name, created_at: today(), pinHash: h.primary, hasPin: true };
+    if(h.alt) m.pinHashAlt = h.alt;
+    return Store.add(m).then(function(){
+      if(Store.cloud){
+        return Store.list().then(function(list){ state.messages = list; });
+      }
+      state.messages = readMessages();
+    }).then(function(){
+      var idx = -1;
+      for(var i=0;i<state.messages.length;i++) if(state.messages[i].id === m.id) idx = i;
+      if(idx < 0){ state.messages.push(m); idx = state.messages.length - 1; }
+      state.fresh = m.id;
+      state.page = Math.floor(idx / PER_PAGE);
+      SS.set('xt.page', String(state.page));
+      $('#pinInput').value = '';
+      closeSheet('#sheetDeco');
+      drawStage();
+      updateSceneUI();
+      chime();
+      toast('트리에 달았어요 🎄');
+      setTimeout(function(){ state.fresh = null; }, 1400);
+    });
   }).catch(function(err){
     toast(err && err.message ? err.message : '저장하지 못했어요');
   }).then(function(){
     btn.disabled = false;
     btn.textContent = label || '트리에 달기';
+  });
+}
+
+/* ---------------- 내 글 고치기 · 지우기 ---------------- */
+function findMessage(id){
+  for(var i=0;i<state.messages.length;i++) if(state.messages[i].id === id) return state.messages[i];
+  return null;
+}
+function reloadMessages(){
+  if(Store.cloud) return Store.list().then(function(list){ state.messages = list; });
+  state.messages = readMessages();
+  return Promise.resolve();
+}
+function afterMessagesChanged(){
+  var pages = Math.max(1, Math.ceil(state.messages.length / PER_PAGE));
+  state.page = clamp(state.page, 0, pages - 1);
+  SS.set('xt.page', String(state.page));
+  drawStage(); drawThumbs(); updateSceneUI(); renderAll(); updateSampleBanner();
+}
+function saveEdit(text, name, btn){
+  var cur = findMessage(deco.id);
+  if(!cur){ toast('글을 찾지 못했어요'); return; }
+  var updated = {
+    id: cur.id, ornament: deco.ornament, message: text, name: name,
+    created_at: cur.created_at, pinHash: cur.pinHash, pinHashAlt: cur.pinHashAlt, hasPin: cur.hasPin || !!cur.pinHash
+  };
+  if(updated.pinHashAlt === undefined) delete updated.pinHashAlt;
+  btn.disabled = true;
+  var label = btn.textContent;
+  btn.textContent = '저장 중…';
+  Store.update(updated, deco.pinCands || []).then(function(){
+    return reloadMessages();
+  }).then(function(){
+    closeSheet('#sheetDeco');
+    afterMessagesChanged();
+    deco.mode = 'create'; deco.id = null; deco.pinCands = null;
+    toast('마음을 고쳤어요');
+    var fresh = findMessage(updated.id);
+    if(fresh) openRead(fresh);
+  }).catch(function(err){
+    toast(err && err.message ? err.message : '고치지 못했어요');
+  }).then(function(){
+    btn.disabled = false;
+    btn.textContent = label || '수정 저장';
+  });
+}
+function removeMessage(m, cands){
+  return Store.remove(m.id, cands || []).then(function(){
+    return reloadMessages();
+  }).then(function(){
+    afterMessagesChanged();
+    closeSheet('#sheetPin');
+    closeSheet('#sheetRead');
+    if(read.m && read.m.id === m.id) read.m = null;
+    toast('마음을 지웠어요');
+  });
+}
+
+/* 비밀번호 확인 시트 → 고치기 / 지우기 */
+var pinFlow = { mode: 'edit', m: null, armed: false };
+function openPin(m, mode){
+  if(!m) return;
+  pinFlow.mode = mode; pinFlow.m = m; pinFlow.armed = false;
+  $('#pinTitle').textContent = mode === 'delete' ? '삭제 확인' : '수정 확인';
+  $('#pinSub').textContent = mode === 'delete'
+    ? '이 글을 지우려면 남길 때 정한 숫자 4자리를 넣어 주세요.'
+    : '이 글을 고치려면 남길 때 정한 숫자 4자리를 넣어 주세요.';
+  var inp = $('#pinCheck');
+  inp.value = ''; inp.disabled = false;
+  inp.setAttribute('type', 'password');
+  $('#pinCheckEye').textContent = '보기';
+  $('#pinErr').hidden = true;
+  $('#pinWarn').hidden = true;
+  var go = $('#pinGo');
+  go.disabled = false;
+  go.textContent = mode === 'delete' ? '지우기' : '확인';
+  openSheet('#sheetPin');
+  setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 340);
+}
+function pinGateGo(){
+  var m = pinFlow.m;
+  if(!m) return;
+  var inp = $('#pinCheck'), err = $('#pinErr'), go = $('#pinGo');
+  if(pinFlow.armed){
+    go.disabled = true; go.textContent = '지우는 중…';
+    removeMessage(m, pinFlow.cands).catch(function(e){
+      pinFlow.armed = false;
+      inp.disabled = false;
+      err.textContent = (e && e.message) ? e.message : '비밀번호가 맞지 않아요';
+      err.hidden = false;
+      $('#pinWarn').hidden = true;
+      go.disabled = false; go.textContent = '지우기';
+    });
+    return;
+  }
+  var pin = pinValue(inp);
+  if(pin.length !== 4){
+    err.textContent = '숫자 4자리를 넣어 주세요';
+    err.hidden = false;
+    try{ inp.focus(); }catch(e){}
+    return;
+  }
+  go.disabled = true;
+  pinCandidates(pin).then(function(cands){
+    pinFlow.cands = cands;
+    var stored = !!(m.pinHash || m.pinHashAlt);
+    var localOk = stored ? pinMatches(m, cands) : true;  // 서버 글은 서버가 확인합니다
+    go.disabled = false;
+    if(!localOk){
+      err.textContent = '비밀번호가 맞지 않아요';
+      err.hidden = false;
+      inp.value = '';
+      try{ inp.focus(); }catch(e){}
+      return;
+    }
+    err.hidden = true;
+    if(pinFlow.mode === 'edit'){
+      closeSheet('#sheetPin');
+      openEdit(m, cands);
+      return;
+    }
+    // 지우기: 한 번 더 확인합니다. (서버 글이면 이 단계에서 서버가 비밀번호를 대조합니다)
+    pinFlow.armed = true;
+    inp.disabled = true;
+    $('#pinWarn').hidden = false;
+    go.textContent = '정말 지울까요?';
+  }).catch(function(){
+    go.disabled = false;
+    err.textContent = '비밀번호를 확인하지 못했어요';
+    err.hidden = false;
   });
 }
 
@@ -2400,6 +2745,18 @@ function bindUI(){
   $('#msgInput').setAttribute('maxlength', String(MAX_LEN));
   $('#msgInput').addEventListener('input', updateCounter);
   $('#submitMsg').addEventListener('click', submitMessage);
+
+  /* 비밀번호 입력 · 수정/삭제 */
+  bindPinInput($('#pinInput'));
+  bindPinInput($('#pinCheck'));
+  $('#pinEye').addEventListener('click', function(){ togglePinEye('#pinInput', this); });
+  $('#pinCheckEye').addEventListener('click', function(){ togglePinEye('#pinCheck', this); });
+  $('#readEdit').addEventListener('click', function(){ openPin(read.m, 'edit'); });
+  $('#readDel').addEventListener('click', function(){ openPin(read.m, 'delete'); });
+  $('#pinGo').addEventListener('click', pinGateGo);
+  $('#pinCheck').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); pinGateGo(); }
+  });
 
   $('#shareKakao').addEventListener('click', shareInvite);
   $('#copyLink').addEventListener('click', function(){
