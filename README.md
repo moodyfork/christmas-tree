@@ -37,8 +37,8 @@
 같은 저장소·같은 DB로 여러 모임의 트리를 운영할 때, 글과 설정이 섞이지 않도록 `team` 으로 나눕니다.
 
 - 기본 트리(명덕 4가족)는 팀 `default`, 복제 트리는 자기 폴더에서 `TEAM_DEFAULT` 만 바꿔 씁니다.
-- 지금 복제해 둔 트리: **장성교회 초등부** → `https://moodyfork.github.io/christmas-tree/JSC/` (팀 `JSC`)
-- 다른 모임을 더 만들 때: `_make_jsc.py` 를 참고해 문구·팀 이름만 바꾼 폴더를 만들어 올리면 됩니다.
+- 지금 복제해 둔 트리: **장성교회 초등부** → `https://moodyfork.github.io/christmas-tree/JSC/` (팀 `JSC`), **명덕 두나미스&헤세드** → `https://moodyfork.github.io/christmas-tree/mdc/` (팀 `mdc`)
+- 다른 모임을 더 만들 때: `_make_jsc.py`(또는 `_make_mdc.py`)를 참고해 문구·팀 이름만 바꾼 폴더를 만들어 올리면 됩니다.
 - 주소에 `?team=이름` 을 붙여도 그 팀으로 열립니다(예: `…/christmas-tree/?team=default`).
 - 이 기기 저장(localStorage) 키와 서버 설정 키(`JSC:title` 등)도 팀별로 따로 저장됩니다.
 - **처음 한 번은 `supabase/update-2026-12-15.sql`(또는 `schema.sql`)을 Supabase SQL Editor에서 실행해야** 팀 분리와 관리자 삭제가 서버에서 동작합니다.
@@ -64,12 +64,14 @@
 ```
 index.html            앱 전체 (명덕 4가족 · 팀 default)
 JSC/index.html        장성교회 초등부 복제본 (팀 JSC, _make_jsc.py 로 생성)
+mdc/index.html        명덕 두나미스&헤세드 복제본 (팀 mdc, _make_mdc.py 로 생성)
 supabase/schema.sql   무료 DB 표·RLS 정책·비밀번호 수정/삭제·관리자 삭제 함수
 supabase/update-2026-12-15.sql        이미 쓰던 프로젝트에 덧붙이는 업데이트 SQL
 supabase/update-2026-12-15-clean.sql  같은 SQL, 주석 없이 복사하기 쉽게
 DEPLOY.md             배포·운영 안내
 README.md             이 문서
 _make_jsc.py          JSC 복제본 만들기
+_make_mdc.py          mdc 복제본 만들기
 ```
 
 ## 손볼 곳
