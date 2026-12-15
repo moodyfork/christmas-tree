@@ -9,10 +9,10 @@
 <meta property="og:title" content="성탄의 기쁨과 한 해의 감사를 담아">
 <meta property="og:description" content="명덕💒 4가족 트리 🎄 (IH·JT·KH·SH Family) · 장식을 눌러 마음을 읽고, 한마디 남겨 보세요.">
 <meta property="og:type" content="website">
-<!-- 제목 서체: 웹(GitHub Pages)에서는 Google Fonts, 미니앱·오프라인에서는 기기 서버(serif)로 자연히 대체됩니다. -->
+<!-- 제목·배지 서체: 웹(GitHub Pages)에서는 Google Fonts, 미니앱·오프라인에서는 기기 서버(serif)로 자연히 대체됩니다. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <!-- 배포용 사진 미리보기: og:image 를 넣으려면 og.png 를 같은 폴더에 두고 아래 주석을 풀어 주세요.
 <meta property="og:image" content="./og.png">
 -->
@@ -45,6 +45,8 @@
   --ui:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
   --round:'Jua',var(--ui);
   --serif:'Gowun Batang','Hahmlet','Noto Serif KR','Nanum Myeongjo',Georgia,serif;
+  /* 배지 둘째 줄·작은 라벨용: 같은 결의 고운돋움(깔끔한 휴머니스트 산세리프) */
+  --warm-sans:'Gowun Dodum',var(--ui);
 }
 @media (prefers-color-scheme: dark){
   :root{
@@ -123,13 +125,20 @@ h1,h2,h3,p{margin:0}
   /* 모임명이 길어도 오른쪽 3개 버튼(라벨 포함)과 겹치지 않게: 폭을 묶고 줄마디 말줄임 */
   flex:0 1 auto; min-width:0; max-width:calc(100% - 154px);
   display:flex; flex-direction:column; gap:calc(1px * var(--k, 1)); overflow:hidden;
-  font-size:calc(11px * var(--kt, 1)); line-height:1.32; letter-spacing:.01em; padding:calc(4px * var(--k, 1)) calc(10px * var(--k, 1)); border-radius:13px;
+  /* 배지 = 따뜻한 세리프(고운바탕). 제목과 같은 결로 단정하게 */
+  font-family:var(--serif); font-weight:700;
+  font-size:calc(11.2px * var(--kt, 1)); line-height:1.34; letter-spacing:.005em; padding:calc(4px * var(--k, 1)) calc(10px * var(--k, 1)); border-radius:13px;
   background:rgba(12,16,34,.38); border:1px solid rgba(255,255,255,.24);
   -webkit-backdrop-filter:blur(9px); backdrop-filter:blur(9px);
   box-shadow:0 4px 14px -8px rgba(0,0,0,.6);
 }
 /* 배지는 괄호 앞에서 정확히 두 줄: 1줄 이름 / 2줄 (가족 이니셜) */
 .chip .cl{display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+/* 둘째 줄(이니셜)은 고운돋움으로 한 단계 가볍고 또렷하게 */
+.chip .cl + .cl{
+  font-family:var(--warm-sans); font-weight:400; font-size:.94em; letter-spacing:.03em;
+  color:rgba(255,255,255,.88); padding-top:calc(.5px * var(--k, 1));
+}
 .chip.wrap{display:block}
 .chip.wrap .cl{white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow-wrap:anywhere; word-break:keep-all}
 .top-actions{margin-left:auto; display:flex; gap:6px; flex:0 0 auto}
@@ -159,6 +168,18 @@ h1,h2,h3,p{margin:0}
 .pager-arrow[hidden]{display:none}
 
 .bottom{display:flex; flex-direction:column; gap:9px; align-items:center}
+/* 맨 아래 줄: 관리 버튼은 가운데 그대로, 오른쪽 구석에 작은 서명(by san) */
+.bottom-row{position:relative; display:flex; align-items:center; justify-content:center; width:100%}
+.sign{
+  position:absolute; right:1px; top:50%; transform:translateY(-50%);
+  font-family:var(--warm-sans); font-size:calc(10.4px * var(--kt, 1)); font-weight:400;
+  letter-spacing:.07em; line-height:1; white-space:nowrap;
+  /* 바닥 그림이 휜 눈밭일 때도, 어두운 그림자일 때도 읽히도록:
+     은은한 흰 글씨에 얇은 어두운 빛번짐만 두릅니다(버튼처럼 보이지 않게 배경 박스 없음) */
+  color:rgba(255,255,255,.98);
+  filter:drop-shadow(0 0 1.2px rgba(4,8,18,1)) drop-shadow(0 1px 2.5px rgba(4,8,18,.9));
+  pointer-events:none; user-select:none; -webkit-user-select:none;
+}
 .pages{
   font-size:10.5px; letter-spacing:.06em; padding:5px 12px; border-radius:999px;
   color:rgba(255,255,255,.9); background:rgba(12,16,34,.4);
@@ -378,6 +399,16 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
 .msg-card .m{display:block; font-size:12.5px; line-height:1.5; letter-spacing:-.01em; word-break:keep-all; overflow-wrap:anywhere}
 .msg-card .n{font-size:10px; color:var(--ink-faint); margin-top:4px; display:flex; gap:6px; align-items:center}
 .msg-card .n .dotn{width:2px; height:2px; border-radius:50%; background:var(--ink-faint); display:inline-block}
+/* 관리자 모드 — 글마다 바로 지우는 버튼(두 번 눌러 확인) */
+.msg-card{align-items:center}
+.msg-del{
+  flex:0 0 auto; margin-left:2px; font-size:10.5px; font-weight:800; letter-spacing:-.01em;
+  color:var(--red); background:rgba(165,50,44,.07); border:1px solid rgba(165,50,44,.28);
+  border-radius:999px; padding:5px 10px;
+}
+.msg-del.armed{background:var(--red); border-color:var(--red); color:#fff}
+.msg-del:disabled{opacity:.6}
+.list-note{margin:0 0 9px; font-size:11px; line-height:1.5; letter-spacing:-.01em; color:var(--ink-faint)}
 .empty{text-align:center; padding:26px 12px 30px; color:var(--ink-faint); font-size:12px; line-height:1.7}
 .empty .e{font-size:30px; display:block; margin-bottom:6px}
 
@@ -553,6 +584,10 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
         <div class="btn-row" style="margin-top:8px">
           <button class="btn small sub" id="exportJson">마음 목록 내보내기(JSON)</button>
         </div>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="btn small sub" id="adminOpenAll"><span class="ic">🗂</span>글 골라 지우기</button>
+        </div>
+        <p class="hint" style="margin:8px 0 0">글 하나를 고쳐 지울 때는 <b>글 골라 지우기</b>에서 그 글의 <b>삭제</b>를 두 번 누릅니다.</p>
       </section>
 
       <section class="card">
@@ -627,7 +662,10 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
             <button class="btn-deco" id="btnDecorate"><span>🎄</span>장식 달기</button>
             <button class="btn-all" id="btnAll">모두 보기</button>
           </div>
-          <button class="make-link" id="btnMake" aria-label="관리 (관리자 전용)">관리</button>
+          <div class="bottom-row">
+            <button class="make-link" id="btnMake" aria-label="관리 (관리자 전용)">관리</button>
+            <span class="sign">by san</span>
+          </div>
         </div>
       </div>
     </div>
@@ -826,6 +864,23 @@ var XT_CONFIG = window.XT_CONFIG || {
   supabaseKey: 'sb_publishable_QIW1b8SOkgVdBGFqtkKfgw_pTJT63WP'
 };
 
+/* 어느 모임의 트리인가 — 같은 저장소·같은 DB를 여러 모임이 나눠 쓸 때
+   글과 설정이 섞이지 않게 팀 이름으로 나눕니다.
+   주소에 ?team=이름 을 붙이면 그 이름, 없으면 이 파일의 TEAM_DEFAULT.
+   (JSC/index.html 은 TEAM_DEFAULT 가 'JSC' 인 복제본입니다) */
+var TEAM_DEFAULT = 'default';
+var TEAM = (function(){
+  try{
+    var m = String(location.search || '').match(/[?&]team=([^&]+)/);
+    if(m){
+      var t = decodeURIComponent(m[1]).replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 40);
+      if(t) return t;
+    }
+  }catch(e){}
+  return TEAM_DEFAULT;
+})();
+var IS_MAIN_TEAM = TEAM === 'default';
+
 (function(){
 
 /* ---------------- 작은 도구들 ---------------- */
@@ -877,6 +932,13 @@ var K = {
   sample:'xt.sample.on',
   msgPrefix:'xt.msg.'
 };
+/* 한 저장소에 여러 모임이 살 때 이 기기 저장 키도 섞이지 않게 팀 이름을 붙입니다. */
+if(!IS_MAIN_TEAM){
+  Object.keys(K).forEach(function(k){
+    var v = K[k];
+    if(typeof v === 'string' && v.indexOf('xt.') === 0) K[k] = 'xt.' + TEAM + '.' + v.slice(3);
+  });
+}
 var DEFAULTS = {
   group: '명덕💒 4가족 트리 🎄 (IH·JT·KH·SH Family)',
   title: '성탄의 기쁨과 한 해의 감사를 담아',
@@ -2008,6 +2070,17 @@ function writeIndex(list){
   LS.set(K.index, JSON.stringify(list.map(function(m){ return m.id; })));
 }
 
+/* ---------------- 팀별 설정 키 ----------------
+   tree_settings 는 key 하나에 값이 하나입니다. 기본 팀은 예전 키 그대로 두고,
+   다른 팀은 '팀이름:' 을 붙여 쓰므로 두 트리의 제목·배지가 서로 덮지 않습니다. */
+function cloudKeyFor(k){ return IS_MAIN_TEAM ? k : TEAM + ':' + k; }
+function cloudKeyBack(raw){
+  var k = String(raw == null ? '' : raw);
+  if(IS_MAIN_TEAM) return k.indexOf(':') >= 0 ? null : k;
+  var pre = TEAM + ':';
+  return k.indexOf(pre) === 0 ? k.slice(pre.length) : null;
+}
+
 /* ---------------- 저장소: 이 기기 또는 Supabase ---------------- */
 var Store = {
   cloud: false,
@@ -2069,16 +2142,23 @@ var Store = {
     var self = this;
     if(!this.live()) return Promise.resolve(readMessages());
     function rowsOf(r){ return r.json(); }
-    // has_pin 은 비밀번호가 있는 글인지만 알려 줍니다(해시 자체는 목록에 싣지 않습니다).
-    return this.call('/rest/v1/messages?select=id,ornament,message,name,created_at,has_pin&order=created_at.asc', { headers: this.headers() })
-      .then(rowsOf)
-      .catch(function(err){
-        // 예전 스키마(has_pin 열이 없는 서버)라도 열리도록 한 번 더 시도합니다.
-        if(err && err.httpStatus === 400){
-          return self.call('/rest/v1/messages?select=id,ornament,message,name,created_at&order=created_at.asc', { headers: self.headers() }).then(rowsOf);
-        }
+    function q(withTeam, withPin){
+      return '/rest/v1/messages?select=id,ornament,message,name,created_at'
+        + (withPin ? ',has_pin' : '')
+        + (withTeam ? '&team=eq.' + encodeURIComponent(TEAM) : '')
+        + '&order=created_at.asc';
+    }
+    // 새 스키마(team·has_pin) → team 만 있는 서버 → 예전 서버 순서로 시도합니다.
+    // 단, 다른 팀(JSC 등)은 team 없이 물어보면 다른 모임의 글이 보이므로 절대 내려가지 않습니다.
+    var urls = [q(true, true), q(true, false)];
+    if(IS_MAIN_TEAM) urls = urls.concat([q(false, true), q(false, false)]);
+    function tryAt(i){
+      return self.call(urls[i], { headers: self.headers() }).then(rowsOf).catch(function(err){
+        if(err && err.httpStatus === 400 && i + 1 < urls.length) return tryAt(i + 1);
         throw err;
-      })
+      });
+    }
+    return tryAt(0)
       .then(function(rows){
         return rows.map(function(m){
           return { id: String(m.id), ornament: m.ornament || 'heart', message: m.message || '', name: m.name || '', created_at: m.created_at || today(), hasPin: m.has_pin === true };
@@ -2086,35 +2166,51 @@ var Store = {
       })
       .catch(function(err){
         if(err && err.net){ self.goLocal(); return readMessages(); }
+        // 팀 열이 아직 없는 서버(SQL 실행 전) — 다른 모임 글을 보여 주지 않도록 빈 트리로 시작합니다
+        if(!IS_MAIN_TEAM && err && (err.httpStatus === 400 || err.httpStatus === 404)) return [];
         throw err;
       });
   },
   add: function(m){
+    var self = this;
     if(!this.live()){
       LS.set(K.msgPrefix + m.id, JSON.stringify(m));
       var list = readMessages();
       writeIndex(list);
       return Promise.resolve(m);
     }
-    return this.call('/rest/v1/messages', {
+    var body = { id: m.id, ornament: m.ornament, message: m.message, name: m.name, pin_hash: m.pinHash || null, team: TEAM };
+    function send(){ return self.call('/rest/v1/messages', {
       method: 'POST',
-      headers: this.headers({ 'Prefer': 'return=representation' }),
-      body: JSON.stringify({ id: m.id, ornament: m.ornament, message: m.message, name: m.name, pin_hash: m.pinHash || null })
-    }).then(function(){ return m; }, function(err){ throw Store.friendly(err, '서버에 저장하지 못했어요'); });
+      headers: self.headers({ 'Prefer': 'return=representation' }),
+      body: JSON.stringify(body)
+    }); }
+    return send().then(function(){ return m; }, function(err){
+      // team 열이 아직 없는 서버(SQL 실행 전)라도 글이 달리도록 한 번 더 (기본 팀만)
+      if(err && err.httpStatus === 400 && body.team && IS_MAIN_TEAM){ delete body.team; return send().then(function(){ return m; }, function(e2){ throw Store.friendly(e2, '서버에 저장하지 못했어요'); }); }
+      throw Store.friendly(err, '서버에 저장하지 못했어요');
+    });
   },
   /* 비밀번호가 맞는 글만 고칩니다. pinCands 는 넣은 비밀번호로 계산한 해시 후보들. */
   update: function(m, pinCands){
+    var self = this;
     if(!this.live()){
       LS.set(K.msgPrefix + m.id, JSON.stringify(m));
       writeIndex(readMessages());
       return Promise.resolve(m);
     }
-    return this.call('/rest/v1/rpc/update_message_with_pin', {
+    var body = {
+      p_id: m.id, p_pin_hashes: pinCands || [], p_ornament: m.ornament, p_message: m.message, p_name: m.name, p_team: TEAM
+    };
+    function send(){ return self.call('/rest/v1/rpc/update_message_with_pin', {
       method: 'POST',
-      headers: this.headers(),
-      body: JSON.stringify({
-        p_id: m.id, p_pin_hashes: pinCands || [], p_ornament: m.ornament, p_message: m.message, p_name: m.name
-      })
+      headers: self.headers(),
+      body: JSON.stringify(body)
+    }); }
+    return send().catch(function(err){
+      // 팀 열이 없는 예전 함수(SQL 실행 전)라도 고쳐지도록
+      if(err && (err.httpStatus === 404 || err.httpStatus === 400) && body.p_team){ delete body.p_team; return send(); }
+      throw Store.friendly(err, '서버에서 고치지 못했어요');
     }).then(function(r){
       return r.json();
     }, function(err){ throw Store.friendly(err, '서버에서 고치지 못했어요'); }).then(function(ok){
@@ -2124,19 +2220,45 @@ var Store = {
   },
   /* 비밀번호가 맞는 글만 지웁니다. */
   remove: function(id, pinCands){
+    var self = this;
     if(!this.live()){
       LS.del(K.msgPrefix + id);
       writeIndex(readMessages());
       return Promise.resolve(true);
     }
-    return this.call('/rest/v1/rpc/delete_message_with_pin', {
+    var body = { p_id: id, p_pin_hashes: pinCands || [], p_team: TEAM };
+    function send(){ return self.call('/rest/v1/rpc/delete_message_with_pin', {
       method: 'POST',
-      headers: this.headers(),
-      body: JSON.stringify({ p_id: id, p_pin_hashes: pinCands || [] })
+      headers: self.headers(),
+      body: JSON.stringify(body)
+    }); }
+    return send().catch(function(err){
+      if(err && (err.httpStatus === 404 || err.httpStatus === 400) && body.p_team){ delete body.p_team; return send(); }
+      throw Store.friendly(err, '서버에서 지우지 못했어요');
     }).then(function(r){
       return r.json();
     }, function(err){ throw Store.friendly(err, '서버에서 지우지 못했어요'); }).then(function(ok){
       if(ok !== true) throw new Error('비밀번호가 맞지 않아요');
+      return true;
+    });
+  },
+  /* 관리자 모드에서 글 하나를 바로 지웁니다(작성자 비밀번호 대신 관리자 해시로). */
+  adminRemove: function(id){
+    var self = this;
+    if(!this.live()){
+      LS.del(K.msgPrefix + id);
+      writeIndex(readMessages());
+      return Promise.resolve(true);
+    }
+    return this.call('/rest/v1/rpc/delete_message_as_admin', {
+      method: 'POST',
+      headers: this.headers(),
+      body: JSON.stringify({ p_id: id, p_admin_hashes: adminHashes(), p_team: TEAM })
+    }).then(function(r){ return r.json(); }, function(err){
+      if(err && (err.httpStatus === 404 || err.httpStatus === 400)) throw new Error('관리자 삭제는 서버 준비(SQL 실행)가 먼저 필요해요');
+      throw Store.friendly(err, '서버에서 지우지 못했어요');
+    }).then(function(ok){
+      if(ok !== true) throw new Error('관리자 비밀번호를 다시 넣어 주세요');
       return true;
     });
   },
@@ -2145,7 +2267,7 @@ var Store = {
     return this.call('/rest/v1/tree_settings', {
       method: 'POST',
       headers: this.headers({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
-      body: JSON.stringify({ key: key, value: val })
+      body: JSON.stringify({ key: cloudKeyFor(key), value: val })
     }).catch(function(){});
   },
   loadSettings: function(){
@@ -2154,7 +2276,10 @@ var Store = {
       .then(function(r){ return r.json(); })
       .then(function(rows){
         var map = {};
-        rows.forEach(function(r){ map[r.key] = r.value; });
+        rows.forEach(function(r){
+          var k = cloudKeyBack(r.key);
+          if(k) map[k] = r.value;
+        });
         return map;
       }).catch(function(){ return null; });
   }
@@ -2448,32 +2573,93 @@ function openRead(m){
   $('#readMsg').textContent = m.message;
   $('#readName').textContent = (m.name || '익명') + ' · ' + fmtDate(m.created_at);
   var has = msgHasPin(m);
-  $('#readActions').hidden = !has;
-  $('#readNote').hidden = has;
+  var admin = adminUnlocked();
+  $('#readActions').hidden = !has && !admin;
+  $('#readEdit').hidden = !has;
+  $('#readDel').hidden = false;
+  $('#readDel').innerHTML = '<span class="ic">🗑</span>' + (admin ? '관리자 삭제' : '삭제');
+  $('#readNote').hidden = has || admin;
   openSheet('#sheetRead');
 }
 function renderAll(){
   var n = state.messages.length;
   $('#allCount').textContent = n;
   var list = $('#allList'), t = THEMES[state.settings.design];
+  var admin = adminUnlocked();
   if(!n){
-    list.innerHTML = '<div class="empty"><span class="e">🎄</span>아직 달린 마음이 없어요.<br>첫 마음을 남겨 보세요.</div>';
+    list.innerHTML = (admin ? '<p class="list-note">관리자 모드 — 지울 글이 없어요.</p>' : '')
+      + '<div class="empty"><span class="e">🎄</span>아직 달린 마음이 없어요.<br>첫 마음을 남겨 보세요.</div>';
     return;
   }
-  list.innerHTML = state.messages.slice().reverse().map(function(m){
-    return '<button class="msg-card" data-mid="' + esc(m.id) + '">'
+  list.innerHTML = (admin ? '<p class="list-note">관리자 모드 — 각 글의 <b>삭제</b>를 두 번 누르면 비밀번호 없이 바로 지워져요.</p>' : '')
+    + state.messages.slice().reverse().map(function(m){
+    return '<div class="msg-card" data-mid="' + esc(m.id) + '" role="button" tabindex="0" aria-label="' + esc((m.name || '익명') + '의 마음 읽기') + '">'
       + '<span class="ic">' + ornSVG(m.ornament, t) + '</span>'
       + '<span class="txt"><span class="m">' + esc(m.message) + '</span>'
-      + '<span class="n">' + esc(m.name || '익명') + '<span class="dotn"></span>' + fmtDate(m.created_at) + '</span></span>'
-      + '</button>';
+      + '<span class="n">' + esc(m.name || '익명') + '<span class="dotn"></span>' + fmtDate(m.created_at) + (msgHasPin(m) ? '' : '<span class="dotn"></span>비밀번호 없음') + '</span></span>'
+      + (admin ? '<button class="msg-del" type="button" data-del="' + esc(m.id) + '" aria-label="이 글 지우기">삭제</button>' : '')
+      + '</div>';
   }).join('');
   $$('.msg-card', list).forEach(function(el){
-    el.addEventListener('click', function(){
+    function openThis(){
       var id = el.getAttribute('data-mid');
       for(var i=0;i<state.messages.length;i++){
         if(state.messages[i].id === id){ closeSheet('#sheetAll'); openRead(state.messages[i]); return; }
       }
+    }
+    el.addEventListener('click', function(e){
+      if(e.target && e.target.closest && e.target.closest('.msg-del')) return;
+      openThis();
     });
+    el.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openThis(); }
+    });
+  });
+  $$('.msg-del', list).forEach(function(btn){
+    btn.addEventListener('click', function(e){
+      e.stopPropagation();
+      adminDeleteMsg(btn.getAttribute('data-del'), btn);
+    });
+  });
+}
+
+/* ---------------- 관리자 모드 — 글 하나 바로 지우기 ----------------
+   비밀번호를 남기지 않은 글도 지울 수 있게, 관리자 잠금을 풀었을 때만 나타납니다.
+   실수로 지우지 않도록 같은 버튼을 두 번(4초 안에) 눌러 확인합니다. */
+var adminDel = { id: null, timer: null };
+function adminDelReset(btn){
+  adminDel.id = null;
+  clearTimeout(adminDel.timer);
+  if(btn && document.body.contains(btn)){
+    btn.textContent = btn.getAttribute('data-label') || '삭제';
+    btn.classList.remove('armed');
+    btn.disabled = false;
+  }
+}
+function adminDeleteMsg(id, btn){
+  if(!adminUnlocked()){ adminGate(null); return; }
+  if(!id) return;
+  if(btn && !btn.getAttribute('data-label')) btn.setAttribute('data-label', btn.textContent);
+  if(adminDel.id !== id){
+    adminDel.id = id;
+    if(btn){ btn.textContent = '정말 지울까요?'; btn.classList.add('armed'); }
+    clearTimeout(adminDel.timer);
+    adminDel.timer = setTimeout(function(){ adminDelReset(btn); }, 4000);
+    return;
+  }
+  clearTimeout(adminDel.timer);
+  adminDel.id = null;
+  if(btn){ btn.disabled = true; btn.textContent = '지우는 중…'; btn.classList.remove('armed'); }
+  Store.adminRemove(id).then(function(){
+    return reloadMessages();
+  }).then(function(){
+    if(read.m && read.m.id === id){ read.m = null; closeSheet('#sheetRead'); }
+    afterMessagesChanged();
+    renderAll();
+    toast('글을 지웠어요');
+  }).catch(function(err){
+    toast(err && err.message ? err.message : '지우지 못했어요');
+    adminDelReset(btn);
   });
 }
 
@@ -2646,11 +2832,20 @@ function togglePinEye(sel, btn){
    한 번 통과하면 탭을 닫을 때까지(sessionStorage) 기억합니다. */
 var ADMIN = {
   key: 'xt.admin.unlock',
+  cands: 'xt.admin.cands',   /* 관리자 해시 후보들 — 비밀번호 평문은 어디에도 두지 않습니다 */
   sha: 's256-636ef767fab762ef55fa10e3d7b971b679c624a955a7f8f0b6de86f730ee392b',
   fb:  'f1-a01274360e12f4c4'
 };
 var adminNext = null;
 function adminUnlocked(){ return SS.get(ADMIN.key) === '1'; }
+/* 관리자 확인을 통과할 때 계산한 해시 후보들. 서버 RPC(관리자 삭제)에 그대로 넘깁니다. */
+function adminHashes(){
+  try{
+    var raw = SS.get(ADMIN.cands);
+    var arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr.filter(function(x){ return typeof x === 'string'; }) : [];
+  }catch(e){ return []; }
+}
 function applyAdminLock(){
   var on = adminUnlocked();
   var zone = $('#adminZone'), body = $('#adminBody');
@@ -2672,7 +2867,9 @@ function applyAdminLock(){
 }
 function adminCheck(pin){
   return pinCandidates(pin).then(function(c){
-    return c.indexOf(ADMIN.sha) >= 0 || c.indexOf(ADMIN.fb) >= 0;
+    var ok = c.indexOf(ADMIN.sha) >= 0 || c.indexOf(ADMIN.fb) >= 0;
+    if(ok) SS.set(ADMIN.cands, JSON.stringify(c));
+    return ok;
   });
 }
 /* 비밀번호 시트를 열고, 통과하면 next() 를 이어서 실행합니다. */
@@ -2713,7 +2910,7 @@ function adminPinGo(){
   }).catch(function(){ btn.disabled = false; });
 }
 function adminRelock(){
-  try{ sessionStorage.removeItem(ADMIN.key); }catch(e){}
+  try{ sessionStorage.removeItem(ADMIN.key); sessionStorage.removeItem(ADMIN.cands); }catch(e){}
   applyAdminLock();
 }
 /* 잠긴 상태에서 꾸미기 조작이 불리면 먼저 비밀번호를 묻습니다. */
@@ -3293,7 +3490,16 @@ function bindUI(){
   $('#pinEye').addEventListener('click', function(){ togglePinEye('#pinInput', this); });
   $('#pinCheckEye').addEventListener('click', function(){ togglePinEye('#pinCheck', this); });
   $('#readEdit').addEventListener('click', function(){ openPin(read.m, 'edit'); });
-  $('#readDel').addEventListener('click', function(){ openPin(read.m, 'delete'); });
+  $('#readDel').addEventListener('click', function(){
+    if(!read.m) return;
+    if(adminUnlocked()){ adminDeleteMsg(read.m.id, this); return; }
+    openPin(read.m, 'delete');
+  });
+  $('#adminOpenAll').addEventListener('click', function(){
+    var open = function(){ closePanel(); renderAll(); openSheet('#sheetAll'); };
+    if(!adminUnlocked()){ adminGate(open); return; }
+    open();
+  });
   $('#pinGo').addEventListener('click', pinGateGo);
   $('#pinCheck').addEventListener('keydown', function(e){
     if(e.key === 'Enter'){ e.preventDefault(); pinGateGo(); }
