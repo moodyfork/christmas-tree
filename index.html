@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>명덕💒 4가족 트리🎄 (IH·JT·KH·SH) · 성탄 트리</title>
-<meta name="description" content="성탄의 기쁨과 한 해의 감사를 담아 — 명덕💒 4가족 트리🎄 (IH·JT·KH·SH). 함께 장식을 달고 한마디 마음을 남기는 성탄 트리.">
+<title>명덕💒 4가족 트리🎄 (IH·JT·KH·SH Family) · 성탄 트리</title>
+<meta name="description" content="성탄의 기쁨과 한 해의 감사를 담아 — 명덕💒 4가족 트리🎄 (IH·JT·KH·SH Family). 함께 장식을 달고 한마디 마음을 남기는 성탄 트리.">
 <meta name="theme-color" content="#0f1836">
 <meta property="og:title" content="성탄의 기쁨과 한 해의 감사를 담아">
-<meta property="og:description" content="명덕💒 4가족 트리🎄 (IH·JT·KH·SH) · 장식을 눌러 마음을 읽고, 한마디 남겨 보세요.">
+<meta property="og:description" content="명덕💒 4가족 트리🎄 (IH·JT·KH·SH Family) · 장식을 눌러 마음을 읽고, 한마디 남겨 보세요.">
 <meta property="og:type" content="website">
 <!-- 배포용 사진 미리보기: og:image 를 넣으려면 og.png 를 같은 폴더에 두고 아래 주석을 풀어 주세요.
 <meta property="og:image" content="./og.png">
@@ -503,7 +503,7 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
             <span class="admin-gate-ico" id="adminGateIco">🔒</span>
             <div class="admin-gate-txt">
               <h2 id="adminGateTitle">관리자 잠금</h2>
-              <p id="adminGateDesc">트리 디자인·제목·부제·서버 연결은 관리자 비밀번호(숫자 4자리)를 넣어야 바꿀 수 있어요.</p>
+              <p id="adminGateDesc">트리 디자인·상단 배지·제목·부제·서버 연결은 관리자 비밀번호(숫자 4자리)를 넣어야 바꿀 수 있어요.</p>
             </div>
           </div>
           <button class="btn primary small admin-gate-btn" id="adminGateBtn"><span class="ic">🔒</span>관리자 잠금 해제</button>
@@ -526,8 +526,9 @@ textarea.text{min-height:118px; padding:11px 12px 24px; resize:none; line-height
           <button class="toggle" id="snowToggle" role="switch" aria-checked="true" aria-label="눈 내리기"></button>
         </div>
         <div class="field">
-          <label for="fGroup">모임 이름 (위쪽 배지)</label>
-          <input class="text" id="fGroup" maxlength="20" placeholder="우리의 모임">
+          <label for="fGroup">상단 배지 문구</label>
+          <input class="text" id="fGroup" maxlength="40" placeholder="명덕💒 4가족 트리🎄 (IH·JT·KH·SH Family)" autocomplete="off">
+          <p class="hint" style="margin:4px 0 0">화면 맨 위에 보이는 글자예요. 길면 두 줄까지 보이고 그보다 길면 뒤가 잘려 보여요.</p>
         </div>
         <div class="field">
           <label for="fTitle">트리 제목</label>
@@ -837,7 +838,7 @@ var K = {
   msgPrefix:'xt.msg.'
 };
 var DEFAULTS = {
-  group: '명덕💒 4가족 트리🎄 (IH·JT·KH·SH)',
+  group: '명덕💒 4가족 트리🎄 (IH·JT·KH·SH Family)',
   title: '성탄의 기쁨과 한 해의 감사를 담아',
   sub: '',
   design: 'felt',
@@ -1907,9 +1908,15 @@ var state = {
   mode: 'local'
 };
 
+/* 예전 버전에서 글자 수 제한(20자)에 잘려 저장된 배지(예: '... (IH·JT·KH·SH')는 새 기본 배지로 이어 줍니다. */
+var OLD_GROUPS = ['명덕💒 4가족 트리🎄 (IH·JT·KH·SH', '명덕💒 4가족 트리🎄 (IH·JT·KH·SH)'];
+function fixGroupText(v){
+  if(typeof v !== 'string') return v;
+  return OLD_GROUPS.indexOf(v.trim()) >= 0 ? DEFAULTS.group : v;
+}
 function readSettings(){
   var s = {};
-  s.group = LS.get(K.group); if(s.group === null) s.group = DEFAULTS.group;
+  s.group = fixGroupText(LS.get(K.group)); if(s.group === null) s.group = DEFAULTS.group;
   s.title = LS.get(K.title); if(s.title === null) s.title = DEFAULTS.title;
   s.sub   = LS.get(K.sub);   if(s.sub === null)   s.sub = DEFAULTS.sub;
   s.design= LS.get(K.design); if(!THEMES[s.design]) s.design = DEFAULTS.design;
@@ -2543,8 +2550,8 @@ function applyAdminLock(){
     $('#adminGateIco').textContent = on ? '🔓' : '🔒';
     $('#adminGateTitle').textContent = on ? '관리자로 열려 있어요' : '관리자 잠금';
     $('#adminGateDesc').textContent = on
-      ? '트리 디자인과 제목·부제를 바꿀 수 있어요. 다 쓰셨으면 잠가 두세요.'
-      : '트리 디자인·제목·부제·서버 연결은 관리자 비밀번호(숫자 4자리)를 넣어야 바꿀 수 있어요.';
+      ? '트리 디자인과 상단 배지·제목·부제를 바꿀 수 있어요. 다 쓰셨으면 잠가 두세요.'
+      : '트리 디자인·상단 배지·제목·부제·서버 연결은 관리자 비밀번호(숫자 4자리)를 넣어야 바꿀 수 있어요.';
     $('#adminGateBtn').hidden = on;
     $('#adminRelockBtn').hidden = !on;
   }
