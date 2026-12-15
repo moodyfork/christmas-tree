@@ -174,10 +174,10 @@ h1,h2,h3,p{margin:0}
   position:absolute; right:1px; top:50%; transform:translateY(-50%);
   font-family:var(--warm-sans); font-size:calc(10.4px * var(--kt, 1)); font-weight:400;
   letter-spacing:.07em; line-height:1; white-space:nowrap;
-  /* 바닥 그림이 휜 눈밭일 때도, 어두운 그림자일 때도 읽히도록:
-     은은한 흰 글씨에 얇은 어두운 빛번짐만 두릅니다(버튼처럼 보이지 않게 배경 박스 없음) */
-  color:rgba(255,255,255,.98);
-  filter:drop-shadow(0 0 1.2px rgba(4,8,18,1)) drop-shadow(0 1px 2.5px rgba(4,8,18,.9));
+  /* 바닥이 밝은 눈밭이라 흰 글씨는 몰립니다. 잉크색을 낮게 깔고 얇은 흰 빛만 둘러
+     종이에 찍힌 크레딧처럼 은은하게 — 버튼처럼 보이지 않게 배경 박스는 두지 않습니다 */
+  color:rgba(20,16,12,.62);
+  text-shadow:0 1px 1px rgba(255,255,255,.55), 0 0 4px rgba(255,255,255,.4);
   pointer-events:none; user-select:none; -webkit-user-select:none;
 }
 .pages{
